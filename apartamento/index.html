@@ -13,18 +13,21 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>
-/* Layout: header com quatro números, depois três colunas (Compras | Tarefas | Dia a dia) que viram uma no celular */
+/* Layout: header com quatro números, depois quatro colunas (Dia a dia compras | Tarefas da semana | Compras casa | Tarefas) que viram uma no celular. Tema de Natal. */
 :root {
-  --bg: #f3f5f2;
-  --surface: #ffffff;
-  --ink: #1d2723;
-  --muted: #5f6d67;
-  --line: #dde3df;
-  --accent: #23695a;
-  --accent-soft: #e0eee9;
-  --warn: #9a6512;
-  --warn-soft: #f6ecd9;
-  --danger: #a6362c;
+  --bg: #f8f3ea;
+  --surface: #fffdf8;
+  --ink: #2a201c;
+  --muted: #6f625b;
+  --line: #e9dfd1;
+  --accent: #1d6a46;
+  --accent-soft: #e0efe5;
+  --warn: #946512;
+  --warn-soft: #f7ecd4;
+  --danger: #b3261e;
+  --red: #b3261e;
+  --gold: #c9971f;
+  --snow: rgb(150 175 200 / .45);
   --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
   --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
@@ -32,14 +35,16 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #131917; --surface: #1b2320; --ink: #e5ece8; --muted: #93a39c; --line: #2c3833;
-    --accent: #6cc3ac; --accent-soft: #1f3530; --warn: #e2b062; --warn-soft: #3a2f1c; --danger: #ec8b80;
+    --bg: #0e1915; --surface: #16241f; --ink: #f2ece2; --muted: #a3b1a9; --line: #263a32;
+    --accent: #72c899; --accent-soft: #1b3a2c; --warn: #e6bb60; --warn-soft: #3a2f1a; --danger: #f08a7f;
+    --red: #e65a4f; --gold: #e6bb60; --snow: rgb(255 255 255 / .55);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #131917; --surface: #1b2320; --ink: #e5ece8; --muted: #93a39c; --line: #2c3833;
-  --accent: #6cc3ac; --accent-soft: #1f3530; --warn: #e2b062; --warn-soft: #3a2f1c; --danger: #ec8b80;
+  --bg: #0e1915; --surface: #16241f; --ink: #f2ece2; --muted: #a3b1a9; --line: #263a32;
+  --accent: #72c899; --accent-soft: #1b3a2c; --warn: #e6bb60; --warn-soft: #3a2f1a; --danger: #f08a7f;
+  --red: #e65a4f; --gold: #e6bb60; --snow: rgb(255 255 255 / .55);
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -121,17 +126,81 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent);
 .login p { margin: 0; color: var(--muted); }
 footer { display: flex; justify-content: flex-end; }
 @media (prefers-reduced-motion: no-preference) { button { transition: background-color .15s, color .15s; } }
+
+/* ---------- Natal ---------- */
+.wrap { position: relative; z-index: 1; }
+/* Neve caindo ao fundo */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background-image:
+    radial-gradient(circle, var(--snow) 2px, transparent 2.5px),
+    radial-gradient(circle, var(--snow) 1.5px, transparent 2px),
+    radial-gradient(circle, var(--snow) 3px, transparent 3.5px);
+  background-size: 140px 140px, 90px 90px, 230px 230px;
+  background-position: 10px 0, 50px 30px, 120px 80px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body::before { animation: neve 22s linear infinite; }
+  .luzes { animation: pisca 2.4s steps(2, jump-none) infinite; }
+}
+@keyframes neve { to { background-position: 40px 140px, 20px 120px, 160px 310px; } }
+@keyframes pisca { 50% { filter: brightness(1.45) saturate(1.2); } }
+/* Varal de luzinhas no topo */
+.luzes {
+  height: 16px; margin: -12px 0 0;
+  background-image:
+    radial-gradient(circle at 50% 70%, var(--red) 4px, transparent 5px),
+    radial-gradient(circle at 50% 70%, var(--gold) 4px, transparent 5px),
+    radial-gradient(circle at 50% 70%, var(--accent) 4px, transparent 5px),
+    linear-gradient(var(--muted), var(--muted));
+  background-size: 66px 16px, 66px 16px, 66px 16px, 100% 1px;
+  background-position: 0 0, 22px 0, 44px 0, 0 6px;
+  background-repeat: repeat-x;
+  opacity: .9;
+}
+h1 .estrela { color: var(--gold); font-size: .6em; vertical-align: .35em; margin-left: 6px; }
+.eyebrow { color: var(--red); font-weight: 600; }
+h2 { display: flex; align-items: center; gap: 10px; }
+h2::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 3px color-mix(in srgb, var(--red) 22%, transparent); flex: none; }
+.col:nth-child(even) h2::before { background: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+.stat.main { border-top: 3px solid var(--red); }
+
+/* ---------- Ocultar marcados ---------- */
+.botoes { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.ocultar .feitos { display: none; }
+
+/* ---------- Colunas e celular (lista de rua mais fácil) ---------- */
+.cols { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+#f-compra { flex-wrap: wrap; }
+#f-compra #c-nome { flex-basis: 100%; }
+@media (max-width: 600px) {
+  .wrap { padding-top: 24px; gap: 22px; }
+  .stats { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .stat { padding: 10px 12px; }
+  .stat .v { font-size: 18px; }
+  .stat .s { font-size: 11px; }
+  .topo { align-items: flex-start; }
+}
+@media (pointer: coarse) {
+  li.item { padding: 13px 14px; }
+  input[type="checkbox"] { width: 24px; height: 24px; }
+  .item .nome { font-size: 16px; }
+}
 </style>
 </head>
 <body>
 
 <main class="wrap">
   <header>
+    <div class="luzes" aria-hidden="true"></div>
     <div class="topo">
-      <p class="eyebrow">Mudança · controle</p>
-      <button class="btn-ghost tema" id="tema" type="button" aria-label="Alternar modo claro/escuro"></button>
+      <p class="eyebrow">Natal na casa nova</p>
+      <div class="botoes">
+        <button class="btn-ghost tema" id="ocultar" type="button"></button>
+        <button class="btn-ghost tema" id="tema" type="button" aria-label="Alternar modo claro/escuro"></button>
+      </div>
     </div>
-    <h1>Apartamento</h1>
+    <h1>Apartamento<span class="estrela" aria-hidden="true">★</span></h1>
     <div class="stats" id="stats" hidden>
       <div class="stat main"><span class="k">Total gasto</span><span class="v" id="st-total">—</span><span class="s" id="st-total-s">&nbsp;</span></div>
       <div class="stat"><span class="k">Total pendente</span><span class="v" id="st-pend">—</span><span class="s" id="st-pend-s">&nbsp;</span></div>
@@ -152,7 +221,27 @@ footer { display: flex; justify-content: flex-end; }
 
   <div class="cols" id="app" hidden>
     <section class="col">
-      <h2>Compras</h2>
+      <h2>Dia a dia · compras</h2>
+      <form class="add" id="f-mercado">
+        <input type="text" id="m-nome" placeholder="Ex.: detergente" required aria-label="Item do dia a dia">
+        <button class="btn" type="submit">Adicionar</button>
+      </form>
+      <div class="group"><h3>A comprar <span class="count" id="n-m-pendente"></span></h3><ul id="l-m-pendente"></ul></div>
+      <div class="group feitos"><h3>Comprados <span class="count" id="n-m-comprado"></span></h3><ul id="l-m-comprado"></ul></div>
+    </section>
+
+    <section class="col">
+      <h2>Tarefas da semana</h2>
+      <form class="add" id="f-rotina">
+        <input type="text" id="r-nome" placeholder="Ex.: tirar o lixo" required aria-label="Tarefa da semana">
+        <button class="btn" type="submit">Adicionar</button>
+      </form>
+      <div class="group"><h3>A fazer <span class="count" id="n-r-pendente"></span></h3><ul id="l-r-pendente"></ul></div>
+      <div class="group feitos"><h3>Feitas esta semana <span class="count" id="n-r-feito"></span></h3><ul id="l-r-feito"></ul></div>
+    </section>
+
+    <section class="col">
+      <h2>Compras casa</h2>
       <form class="add" id="f-compra">
         <input type="text" id="c-nome" placeholder="Item" required aria-label="Item">
         <input type="text" id="c-valor" class="valor-in" placeholder="Valor R$" inputmode="decimal" aria-label="Valor">
@@ -164,8 +253,8 @@ footer { display: flex; justify-content: flex-end; }
         <button class="btn" type="submit">Adicionar</button>
       </form>
       <div class="group"><h3>Pendentes <span class="count" id="n-c-pendente"></span></h3><ul id="l-c-pendente"></ul></div>
-      <div class="group"><h3>Comprados <span class="count" id="n-c-comprado"></span></h3><ul id="l-c-comprado"></ul></div>
-      <div class="group"><h3>Sem custo <span class="count" id="n-c-sem_custo"></span></h3><ul id="l-c-sem_custo"></ul></div>
+      <div class="group feitos"><h3>Comprados <span class="count" id="n-c-comprado"></span></h3><ul id="l-c-comprado"></ul></div>
+      <div class="group feitos"><h3>Sem custo <span class="count" id="n-c-sem_custo"></span></h3><ul id="l-c-sem_custo"></ul></div>
     </section>
 
     <section class="col">
@@ -175,25 +264,7 @@ footer { display: flex; justify-content: flex-end; }
         <button class="btn" type="submit">Adicionar</button>
       </form>
       <div class="group"><h3>A fazer <span class="count" id="n-t-pendente"></span></h3><ul id="l-t-pendente"></ul></div>
-      <div class="group"><h3>Feitas <span class="count" id="n-t-feito"></span></h3><ul id="l-t-feito"></ul></div>
-    </section>
-
-    <section class="col">
-      <h2>Dia a dia</h2>
-      <p class="sub">Tarefas da semana</p>
-      <form class="add" id="f-rotina">
-        <input type="text" id="r-nome" placeholder="Ex.: tirar o lixo" required aria-label="Tarefa do dia a dia">
-        <button class="btn" type="submit">Adicionar</button>
-      </form>
-      <div class="group"><h3>A fazer <span class="count" id="n-r-pendente"></span></h3><ul id="l-r-pendente"></ul></div>
-      <div class="group"><h3>Feitas esta semana <span class="count" id="n-r-feito"></span></h3><ul id="l-r-feito"></ul></div>
-      <p class="sub">Compras</p>
-      <form class="add" id="f-mercado">
-        <input type="text" id="m-nome" placeholder="Ex.: detergente" required aria-label="Item do dia a dia">
-        <button class="btn" type="submit">Adicionar</button>
-      </form>
-      <div class="group"><h3>A comprar <span class="count" id="n-m-pendente"></span></h3><ul id="l-m-pendente"></ul></div>
-      <div class="group"><h3>Comprados <span class="count" id="n-m-comprado"></span></h3><ul id="l-m-comprado"></ul></div>
+      <div class="group feitos"><h3>Feitas <span class="count" id="n-t-feito"></span></h3><ul id="l-t-feito"></ul></div>
     </section>
   </div>
 
@@ -423,6 +494,21 @@ footer { display: flex; justify-content: flex-end; }
     mostrarTema();
   });
   mostrarTema();
+
+  // ---------- Ocultar itens marcados (padrão: ocultos; lembrado neste aparelho) ----------
+  let ocultar = true;
+  try { ocultar = localStorage.getItem("apto-ocultar") !== "0"; } catch (_) {}
+  function mostrarOcultar() {
+    $("app").classList.toggle("ocultar", ocultar);
+    $("ocultar").textContent = ocultar ? "Mostrar marcados" : "Ocultar marcados";
+    $("ocultar").setAttribute("aria-pressed", String(ocultar));
+  }
+  $("ocultar").addEventListener("click", () => {
+    ocultar = !ocultar;
+    try { localStorage.setItem("apto-ocultar", ocultar ? "1" : "0"); } catch (_) {}
+    mostrarOcultar();
+  });
+  mostrarOcultar();
 
   // ---------- Eventos ----------
   $("f-login").addEventListener("submit", (e) => {
