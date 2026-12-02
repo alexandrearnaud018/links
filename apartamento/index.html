@@ -141,10 +141,8 @@ body::before {
 }
 @media (prefers-reduced-motion: no-preference) {
   body::before { animation: neve 22s linear infinite; }
-  .luzes { animation: pisca 2.4s steps(2, jump-none) infinite; }
 }
 @keyframes neve { to { background-position: 40px 140px, 20px 120px, 160px 310px; } }
-@keyframes pisca { 50% { filter: brightness(1.45) saturate(1.2); } }
 /* Varal de luzinhas no topo */
 .luzes {
   height: 16px; margin: -12px 0 0;
@@ -158,8 +156,9 @@ body::before {
   background-repeat: repeat-x;
   opacity: .9;
 }
-h1 .estrela { color: var(--gold); font-size: .6em; vertical-align: .35em; margin-left: 6px; }
-.eyebrow { color: var(--red); font-weight: 600; }
+h1 { display: flex; align-items: flex-end; gap: 14px; }
+h1 .arvore { width: .95em; height: 1.1em; flex: none; }
+.eyebrow { color: var(--red); font-weight: 600; font-size: 15px; }
 h2 { display: flex; align-items: center; gap: 10px; }
 h2::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 3px color-mix(in srgb, var(--red) 22%, transparent); flex: none; }
 .col:nth-child(even) h2::before { background: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
@@ -172,7 +171,12 @@ h2::before { content: ""; width: 10px; height: 10px; border-radius: 50%; backgro
 /* ---------- Colunas e celular (lista de rua mais fácil) ---------- */
 .cols { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
 #f-compra { flex-wrap: wrap; }
-#f-compra #c-nome { flex-basis: 100%; }
+#f-compra #c-nome { flex: 1 1 100%; }
+#f-compra #c-valor, #f-compra select, #f-compra button { flex: 1 1 0; min-width: 0; }
+/* Itens: valor fica embaixo do nome; botões descem para a linha de baixo quando falta espaço */
+li.item { flex-wrap: wrap; }
+.item .body { flex: 1 1 120px; }
+.item .acts { margin-left: auto; }
 @media (max-width: 600px) {
   .wrap { padding-top: 24px; gap: 22px; }
   .stats { grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -200,7 +204,14 @@ h2::before { content: ""; width: 10px; height: 10px; border-radius: 50%; backgro
         <button class="btn-ghost tema" id="tema" type="button" aria-label="Alternar modo claro/escuro"></button>
       </div>
     </div>
-    <h1>Apartamento<span class="estrela" aria-hidden="true">★</span></h1>
+    <h1>Apartamento<svg class="arvore" viewBox="0 0 40 48" aria-hidden="true">
+      <path d="M20 4 L31 18 H25 L35 30 H27 L38 42 H2 L13 30 H5 L15 18 H9 Z" fill="var(--accent)"/>
+      <rect x="17" y="42" width="6" height="6" rx="1" fill="var(--warn)"/>
+      <path d="M20 0 l1.6 3.3 3.6.5-2.6 2.5.6 3.6L20 8.2l-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="var(--gold)"/>
+      <circle cx="16" cy="24" r="2" fill="var(--red)"/><circle cx="25" cy="33" r="2" fill="var(--gold)"/>
+      <circle cx="12" cy="37" r="2" fill="var(--red)"/><circle cx="28" cy="39" r="2" fill="var(--red)"/>
+      <circle cx="21" cy="16" r="1.8" fill="var(--gold)"/>
+    </svg></h1>
     <div class="stats" id="stats" hidden>
       <div class="stat main"><span class="k">Total gasto</span><span class="v" id="st-total">—</span><span class="s" id="st-total-s">&nbsp;</span></div>
       <div class="stat"><span class="k">Total pendente</span><span class="v" id="st-pend">—</span><span class="s" id="st-pend-s">&nbsp;</span></div>
@@ -431,7 +442,7 @@ h2::before { content: ""; width: 10px; height: 10px; border-radius: 50%; backgro
     const canDrag = pend && n > 1;
     if (pend) left += `<span class="rank p${p}${canDrag ? " handle" : ""}" title="Prioridade ${idx + 1} de ${n}${canDrag ? " · arraste para reordenar" : ""}">${idx + 1}</span>`;
     acts = `<div class="acts">${isCompra && pend ? `<button class="btn-ghost" data-act="buy" data-id="${id}">Comprei</button>` : ""}<button class="btn-link" data-act="edit" data-id="${id}">Editar</button></div>`;
-    return `<li class="item s-${esc(it.status)}${p ? " p" + p : ""}${canDrag ? " drag" : ""}" data-id="${id}">${left}<div class="body"><span class="nome">${esc(it.nome)}</span>${it.obs ? `<span class="obs">${esc(it.obs)}</span>` : ""}</div>${right}${acts}</li>`;
+    return `<li class="item s-${esc(it.status)}${p ? " p" + p : ""}${canDrag ? " drag" : ""}" data-id="${id}">${left}<div class="body"><span class="nome">${esc(it.nome)}</span>${it.obs ? `<span class="obs">${esc(it.obs)}</span>` : ""}${right}</div>${acts}</li>`;
   }
 
   // Status de "concluído" de cada lista com checkbox
