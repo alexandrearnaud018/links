@@ -28,6 +28,7 @@
   --red: #b3261e;
   --gold: #c9971f;
   --snow: rgb(150 175 200 / .45);
+  --pine: #17563a;
   --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
   --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
@@ -37,14 +38,14 @@
   :root:not([data-theme="light"]) {
     --bg: #0e1915; --surface: #16241f; --ink: #f2ece2; --muted: #a3b1a9; --line: #263a32;
     --accent: #72c899; --accent-soft: #1b3a2c; --warn: #e6bb60; --warn-soft: #3a2f1a; --danger: #f08a7f;
-    --red: #e65a4f; --gold: #e6bb60; --snow: rgb(255 255 255 / .55);
+    --red: #e65a4f; --gold: #e6bb60; --snow: rgb(255 255 255 / .55); --pine: #277a4f;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #0e1915; --surface: #16241f; --ink: #f2ece2; --muted: #a3b1a9; --line: #263a32;
   --accent: #72c899; --accent-soft: #1b3a2c; --warn: #e6bb60; --warn-soft: #3a2f1a; --danger: #f08a7f;
-  --red: #e65a4f; --gold: #e6bb60; --snow: rgb(255 255 255 / .55);
+  --red: #e65a4f; --gold: #e6bb60; --snow: rgb(255 255 255 / .55); --pine: #277a4f;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -171,8 +172,10 @@ h2::before { content: ""; width: 10px; height: 10px; border-radius: 50%; backgro
 /* ---------- Colunas e celular (lista de rua mais fácil) ---------- */
 .cols { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
 #f-compra { flex-wrap: wrap; }
-#f-compra #c-nome { flex: 1 1 100%; }
-#f-compra #c-valor, #f-compra select, #f-compra button { flex: 1 1 0; min-width: 0; }
+#f-compra .linha2 { flex: 1 1 100%; display: flex; gap: 8px; }
+#f-compra .linha2 > * { flex: 1 1 0; min-width: 0; }
+/* Verde mais escuro no botão Adicionar e na árvore */
+.btn { background: var(--pine); color: #fff; }
 /* Itens: valor fica embaixo do nome; botões descem para a linha de baixo quando falta espaço */
 li.item { flex-wrap: wrap; }
 .item .body { flex: 1 1 120px; }
@@ -205,7 +208,7 @@ li.item { flex-wrap: wrap; }
       </div>
     </div>
     <h1>Apartamento<svg class="arvore" viewBox="0 0 40 48" aria-hidden="true">
-      <path d="M20 4 L31 18 H25 L35 30 H27 L38 42 H2 L13 30 H5 L15 18 H9 Z" fill="var(--accent)"/>
+      <path d="M20 4 L31 18 H25 L35 30 H27 L38 42 H2 L13 30 H5 L15 18 H9 Z" fill="var(--pine)"/>
       <rect x="17" y="42" width="6" height="6" rx="1" fill="var(--warn)"/>
       <path d="M20 0 l1.6 3.3 3.6.5-2.6 2.5.6 3.6L20 8.2l-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="var(--gold)"/>
       <circle cx="16" cy="24" r="2" fill="var(--red)"/><circle cx="25" cy="33" r="2" fill="var(--gold)"/>
@@ -255,13 +258,15 @@ li.item { flex-wrap: wrap; }
       <h2>Compras casa</h2>
       <form class="add" id="f-compra">
         <input type="text" id="c-nome" placeholder="Item" required aria-label="Item">
-        <input type="text" id="c-valor" class="valor-in" placeholder="Valor R$" inputmode="decimal" aria-label="Valor">
-        <select id="c-status" aria-label="Situação">
-          <option value="pendente">Pendente</option>
-          <option value="comprado">Comprado</option>
-          <option value="sem_custo">Sem custo</option>
-        </select>
         <button class="btn" type="submit">Adicionar</button>
+        <div class="linha2">
+          <input type="text" id="c-valor" class="valor-in" placeholder="Valor R$" inputmode="decimal" aria-label="Valor">
+          <select id="c-status" aria-label="Situação">
+            <option value="pendente">Pendente</option>
+            <option value="comprado">Comprado</option>
+            <option value="sem_custo">Sem custo</option>
+          </select>
+        </div>
       </form>
       <div class="group"><h3>Pendentes <span class="count" id="n-c-pendente"></span></h3><ul id="l-c-pendente"></ul></div>
       <div class="group feitos"><h3>Comprados <span class="count" id="n-c-comprado"></span></h3><ul id="l-c-comprado"></ul></div>
