@@ -204,12 +204,11 @@ li.item { flex-wrap: wrap; }
 .cena { display: flex; align-items: flex-end; gap: 8px; margin-left: auto; }
 .cena svg { flex: none; overflow: visible; }
 h1 { display: flex; align-items: center; gap: 14px; }
-.guirlanda { width: .95em; height: 1.03em; flex: none; overflow: visible; }
-.arvore-g { width: 146px; height: 170px; }
-.presentes { width: 100px; height: 62px; }
+.guirlanda { width: 1.35em; height: 1.47em; flex: none; overflow: visible; }
+.arvore-g { width: 264px; height: 175px; }
 @media (max-width: 600px) {
   .cena { margin: 0 auto; }
-  .arvore-g { width: 92px; height: 108px; } .presentes { width: 64px; height: 40px; }
+  .arvore-g { width: 200px; height: 133px; }
   .contador div { min-width: 0; flex: 1; } .contador b { font-size: 22px; }
 }
 .sino { transform-box: fill-box; transform-origin: 50% 0; }
@@ -228,8 +227,8 @@ h1 { display: flex; align-items: center; gap: 14px; }
 @keyframes luzinha { 50% { opacity: .35; } }
 
 /* Trenó, estrela cadente, confete */
-.treno { position: fixed; top: 72px; left: 0; width: 250px; height: 53px; z-index: 3; pointer-events: none; transform: translate(-320px, 0); }
-@media (max-width: 600px) { .treno { width: 180px; height: 38px; } }
+.treno { position: fixed; top: 72px; left: 0; width: 300px; height: 55px; z-index: 3; pointer-events: none; transform: translate(-360px, 0); }
+@media (max-width: 600px) { .treno { width: 210px; height: 38px; } }
 .nariz { filter: drop-shadow(0 0 3px #ff3b30); }
 .cadente { position: fixed; z-index: 0; width: 130px; height: 2px; border-radius: 2px; pointer-events: none; opacity: 0; background: linear-gradient(90deg, transparent, var(--cad)); }
 .cadente::after { content: ""; position: absolute; right: -2px; top: -2px; width: 6px; height: 6px; border-radius: 50%; background: var(--cad); box-shadow: 0 0 10px 3px var(--cad); }
@@ -240,9 +239,10 @@ h1 { display: flex; align-items: center; gap: 14px; }
 .rodape { display: grid; gap: 4px; margin-top: -12px; }
 .boneco-cena { position: relative; height: 112px; }
 body { padding-bottom: 14px; }
-.trilho { position: fixed; left: 0; right: 0; bottom: 0; height: 9px; z-index: 4; pointer-events: none; background-color: var(--bg); border-top: 2px solid var(--muted); opacity: .8;
+.trilho { position: fixed; left: 0; right: 0; bottom: 0; height: 9px; z-index: 0; pointer-events: none; background-color: var(--bg); border-top: 2px solid var(--muted); opacity: .8;
   background-image: repeating-linear-gradient(90deg, color-mix(in srgb, var(--muted) 60%, transparent) 0 3px, transparent 3px 14px); }
-.trem { position: fixed; left: 0; bottom: 6px; width: 200px; height: 68px; z-index: 5; pointer-events: none; transform: translateX(-260px); }
+.trem { position: fixed; left: 0; bottom: 6px; width: 392px; height: 70px; z-index: 0; pointer-events: none; transform: translateX(-420px); }
+@media (max-width: 600px) { .trem { width: 300px; height: 54px; } }
 .boneco { position: absolute; right: 8%; bottom: 0; width: 76px; height: 104px; z-index: 1; }
 .braco { transform-box: view-box; transform-origin: 53px 42px; }
 .fumaca { transform-box: fill-box; transform-origin: center; opacity: 0; }
@@ -307,7 +307,7 @@ body { padding-bottom: 14px; }
         </div>
       </div>
       <div class="cena" aria-hidden="true">
-        <svg class="arvore-g" viewBox="0 0 120 140">
+        <svg class="arvore-g" viewBox="-50 0 220 146">
           <rect x="53" y="121" width="14" height="17" rx="2" fill="#7a4b2a"/>
           <path d="M60 62 L106 120 Q60 130 14 120 Z" fill="var(--pine)"/>
           <path d="M60 62 L14 120 Q36 125 60 126 Z" fill="#fff" opacity=".07"/>
@@ -319,9 +319,9 @@ body { padding-bottom: 14px; }
             <path d="M41 46 Q60 58 79 44"/><path d="M33 76 Q62 92 89 74"/><path d="M22 112 Q60 128 99 110"/>
           </g>
           <g id="bolas"></g>
+          <g id="presentes"></g>
           <path class="estrela" d="M60 1 L62.47 7.6 L69.51 7.91 L64 12.3 L65.88 19.09 L60 15.2 L54.12 19.09 L56 12.3 L50.49 7.91 L57.53 7.6 Z" fill="var(--gold)"/>
         </svg>
-        <svg class="presentes" id="presentes" viewBox="0 8 100 62"></svg>
       </div>
     </div>
     <div class="stats" id="stats" hidden>
@@ -434,48 +434,9 @@ body { padding-bottom: 14px; }
         </svg>
 
 <div class="trilho" aria-hidden="true"></div>
-<div class="trem" id="trem" aria-hidden="true">
-        <svg viewBox="0 -24 260 88" width="100%" height="100%">
-          <circle class="fumaca" cx="217" cy="0" r="5" fill="#cfd4d8"/>
-          <circle class="fumaca" cx="217" cy="0" r="5" fill="#cfd4d8" style="animation-delay:.5s"/>
-          <circle class="fumaca" cx="217" cy="0" r="5" fill="#cfd4d8" style="animation-delay:1s"/>
-          <path d="M43 6 L57 30 H29 Z" fill="#2f8a5a"/><circle cx="43" cy="6" r="2.5" fill="var(--gold)"/>
-          <circle cx="38" cy="22" r="1.6" fill="var(--red)"/><circle cx="48" cy="25" r="1.6" fill="var(--gold)"/>
-          <rect x="8" y="30" width="70" height="20" rx="3" fill="var(--pine)"/><rect x="8" y="34" width="70" height="3" fill="var(--gold)"/>
-          <rect x="96" y="18" width="18" height="12" fill="var(--red)"/><rect x="103" y="18" width="4" height="12" fill="var(--gold)"/>
-          <rect x="118" y="14" width="16" height="16" fill="#5b9be0"/><rect x="124" y="14" width="4" height="16" fill="#fff"/>
-          <rect x="138" y="20" width="14" height="10" fill="#2f8a5a"/><rect x="143" y="20" width="4" height="10" fill="var(--red)"/>
-          <rect x="88" y="30" width="70" height="20" rx="3" fill="var(--gold)"/><rect x="88" y="34" width="70" height="3" fill="var(--red)"/>
-          <path d="M78 46 H88 M158 46 H166" stroke="#555" stroke-width="2"/>
-          <rect x="172" y="24" width="58" height="26" rx="4" fill="var(--red)"/><rect x="172" y="36" width="58" height="3" fill="var(--gold)"/>
-          <rect x="166" y="10" width="30" height="40" rx="2" fill="#7d1d17"/><rect x="172" y="15" width="18" height="12" rx="1" fill="#ffe6a3"/>
-          <rect x="162" y="6" width="38" height="6" rx="2" fill="#3a2a26"/>
-          <rect x="212" y="8" width="10" height="16" fill="#3a2a26"/><rect x="209" y="4" width="16" height="5" rx="1" fill="#3a2a26"/>
-          <path d="M230 42 L246 56 H230 Z" fill="#3a2a26"/><circle cx="233" cy="30" r="3" fill="#ffe6a3"/>
-          <g fill="#2a2a2a" stroke="var(--gold)" stroke-width="1.5">
-            <circle cx="24" cy="54" r="7"/><circle cx="62" cy="54" r="7"/><circle cx="104" cy="54" r="7"/><circle cx="142" cy="54" r="7"/>
-            <circle cx="180" cy="55" r="6"/><circle cx="202" cy="55" r="6"/><circle cx="222" cy="55" r="6"/>
-          </g>
-        </svg>
-      </div>
+<div class="trem" id="trem" aria-hidden="true"><svg id="trem-svg" viewBox="0 -24 490 88" width="100%" height="100%"></svg></div>
 
-<svg class="treno" id="treno" viewBox="0 0 300 64" aria-hidden="true">
-  <path d="M66 38 L296 32" stroke="var(--gold)" stroke-width="1.2"/>
-  <path d="M52 30 L100 33" stroke="#6b4a2b" stroke-width="1"/>
-  <g transform="translate(106 0)"><g class="rena"></g></g>
-  <g transform="translate(146 0)"><g class="rena" style="animation-delay:-.1s"></g></g>
-  <g transform="translate(186 0)"><g class="rena" style="animation-delay:-.2s"></g></g>
-  <g transform="translate(226 0)"><g class="rena" style="animation-delay:-.3s"></g></g>
-  <g transform="translate(266 0)"><g class="rena lider" style="animation-delay:-.4s"></g></g>
-  <path d="M6 54 H70 Q80 54 78 46 M20 46 V54 M58 46 V54" stroke="var(--gold)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-  <circle cx="22" cy="30" r="10" fill="#8a5a33"/>
-  <circle cx="44" cy="30" r="10" fill="#d62f2a"/>
-  <circle cx="48" cy="16" r="5.5" fill="#f3c9a5"/>
-  <path d="M42 17 Q47 30 54 17 Q48 21 42 17Z" fill="#fff"/>
-  <path d="M42 12 Q44 3 54 11 Z" fill="#d62f2a"/><circle cx="41" cy="9" r="2" fill="#fff"/>
-  <rect x="42" y="10.5" width="12" height="3" rx="1.5" fill="#fff"/>
-  <path d="M8 46 Q4 32 12 28 L26 34 H58 Q66 34 70 24 Q76 40 64 46 Z" fill="#b3261e" stroke="var(--gold)" stroke-width="1.5"/>
-</svg>
+<svg class="treno" id="treno" viewBox="0 0 350 64" aria-hidden="true"></svg>
 
 <script>
 (function () {
@@ -918,11 +879,11 @@ body { padding-bottom: 14px; }
     return `<g transform="translate(${x} ${y})"><g class="bola" style="color:${c};--d:-${((i * 0.37) % 2.6).toFixed(2)}s"><circle r="3.4" fill="${c}"/><circle cx="-1.1" cy="-1.1" r="1" fill="#fff" opacity=".7"/></g></g>`;
   }).join("");
 
-  // Presentes empilhados: um a cada 2 dias (até 12), de baixo para cima
+  // Presentes em volta da árvore: um a cada 2 dias (até 12)
   const PAPEL = [["var(--red)", "var(--gold)"], ["var(--gold)", "var(--red)"], ["var(--pine)", "var(--red)"], ["#5b9be0", "#fff"], ["#c94f7c", "var(--gold)"], ["#dfe4ea", "var(--red)"]];
-  const GIFTS = [[0,54,18,16],[20,54,18,16],[40,54,20,16],[62,54,16,16],[80,54,18,16],
-                 [8,40,18,14],[28,40,18,14],[48,40,18,14],[68,40,18,14],
-                 [26,27,18,13],[48,27,18,13],[37,15,18,12]];
+  // Em volta da árvore: direita, esquerda, na frente, e depois empilhando
+  const GIFTS = [[108,128,18,16],[-8,128,18,16],[34,131,16,13],[128,130,16,14],[-26,130,16,14],[70,131,18,13],
+                 [111,115,13,13],[-5,115,13,13],[146,132,14,12],[-42,132,14,12],[52,133,14,11],[113,104,10,11]];
   const nGifts = Math.min(12, Math.max(1, Math.ceil(enfeites / 2)));
   $("presentes").innerHTML = GIFTS.slice(0, nGifts).map(([x, y, w, h], i) => {
     const [cor, fita] = PAPEL[i % PAPEL.length], cx = x + w / 2;
@@ -936,15 +897,55 @@ body { padding-bottom: 14px; }
     </g>`;
   }).join("");
 
-  // Renas do trenó (a da frente tem o nariz vermelho)
-  const RENA = `<path d="M8 29 L14 19 L18 21 L12 31Z" fill="#8b5a33"/>
-    <path d="M-9 35 L-17 41 M-5 36 L-12 43 M7 36 L14 42 M10 35 L18 39 M-13 30 L-17 27" stroke="#6b4226" stroke-width="2" stroke-linecap="round"/>
-    <ellipse cy="32" rx="13" ry="6" fill="#8b5a33"/><ellipse cx="18" cy="18" rx="5.5" ry="3.5" fill="#8b5a33"/>
-    <path d="M15 15 L12 8 M13 11 L10 10 M17 15 L19 8 M18 11 L21 9" stroke="#5a3a20" stroke-width="1.4" stroke-linecap="round"/>
-    <circle cx="19" cy="17" r=".8" fill="#222"/>`;
-  document.querySelectorAll(".rena").forEach((g) => {
-    g.innerHTML = RENA + (g.classList.contains("lider") ? `<circle class="nariz" cx="23.4" cy="18.3" r="1.9" fill="#ff3b30"/>` : "");
-  });
+  // Trem: 6 vagões (presentes e árvores) puxados pela locomotiva
+  const CARGA = [["var(--pine)", "var(--gold)"], ["var(--gold)", "var(--red)"], ["#7d1d17", "var(--gold)"], ["#5b9be0", "#fff"], ["var(--pine)", "var(--red)"], ["var(--gold)", "var(--pine)"]];
+  const vagao = (x, [cor, faixa], i) => `
+    ${i % 2 ? `<rect x="${x + 8}" y="18" width="16" height="12" fill="var(--red)"/><rect x="${x + 14}" y="18" width="4" height="12" fill="var(--gold)"/>
+      <rect x="${x + 28}" y="14" width="18" height="16" fill="#dfe4ea"/><rect x="${x + 35}" y="14" width="4" height="16" fill="var(--red)"/>`
+    : `<path d="M${x + 28} 4 L${x + 42} 30 H${x + 14} Z" fill="#2f8a5a"/><circle cx="${x + 28}" cy="4" r="2.5" fill="var(--gold)"/>
+      <circle cx="${x + 24}" cy="20" r="1.6" fill="var(--red)"/><circle cx="${x + 33}" cy="24" r="1.6" fill="var(--gold)"/>`}
+    <rect x="${x}" y="30" width="56" height="20" rx="3" fill="${cor}"/><rect x="${x}" y="34" width="56" height="3" fill="${faixa}"/>
+    <path d="M${x + 56} 46 H${x + 64}" stroke="#555" stroke-width="2"/>
+    <g fill="#2a2a2a" stroke="var(--gold)" stroke-width="1.5"><circle cx="${x + 12}" cy="54" r="7"/><circle cx="${x + 44}" cy="54" r="7"/></g>`;
+  const L = 392;
+  $("trem-svg").innerHTML = `
+    <circle class="fumaca" cx="${L + 55}" cy="0" r="5" fill="#cfd4d8"/>
+    <circle class="fumaca" cx="${L + 55}" cy="0" r="5" fill="#cfd4d8" style="animation-delay:.5s"/>
+    <circle class="fumaca" cx="${L + 55}" cy="0" r="5" fill="#cfd4d8" style="animation-delay:1s"/>
+    ${CARGA.map((c, i) => vagao(8 + i * 64, c, i)).join("")}
+    <rect x="${L + 10}" y="24" width="58" height="26" rx="4" fill="var(--red)"/><rect x="${L + 10}" y="36" width="58" height="3" fill="var(--gold)"/>
+    <rect x="${L + 4}" y="10" width="30" height="40" rx="2" fill="#7d1d17"/><rect x="${L + 10}" y="15" width="18" height="12" rx="1" fill="#ffe6a3"/>
+    <rect x="${L}" y="6" width="38" height="6" rx="2" fill="#3a2a26"/>
+    <rect x="${L + 50}" y="8" width="10" height="16" fill="#3a2a26"/><rect x="${L + 47}" y="4" width="16" height="5" rx="1" fill="#3a2a26"/>
+    <path d="M${L + 68} 42 L${L + 84} 56 H${L + 68} Z" fill="#3a2a26"/><circle cx="${L + 71}" cy="30" r="3" fill="#ffe6a3"/>
+    <g fill="#2a2a2a" stroke="var(--gold)" stroke-width="1.5"><circle cx="${L + 18}" cy="55" r="6"/><circle cx="${L + 40}" cy="55" r="6"/><circle cx="${L + 60}" cy="55" r="6"/></g>`;
+
+  // Trenó: Papai Noel com o saco de presentes e 5 renas (a da frente com o nariz vermelho)
+  const rena = (cx, nariz, i) => `<g class="rena" style="animation-delay:-${i * 0.1}s">
+    <path d="M${cx - 13} 32 q-6 -2 -8 2" stroke="#6b4422" stroke-width="2" fill="none"/>
+    <ellipse cx="${cx}" cy="34" rx="14" ry="7" fill="#8b5a2b"/>
+    <path d="M${cx - 9} 39 l-7 8 M${cx - 4} 40 l2 9 M${cx + 6} 40 l7 7 M${cx + 10} 39 l-1 9" stroke="#6b4422" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M${cx + 10} 31 q4 -6 6 -6" stroke="#8b5a2b" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <ellipse cx="${cx + 19}" cy="25" rx="6" ry="4.5" fill="#8b5a2b"/>
+    <path d="M${cx + 16} 21 l-3 -8 m1 4 l-5 -2 M${cx + 19} 21 l2 -8 m-1 4 l5 -2" stroke="#d9b98a" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <circle cx="${cx + 18}" cy="24" r="1" fill="#1b1b1b"/>
+    <circle class="${nariz ? "nariz" : ""}" cx="${cx + 25}" cy="26" r="${nariz ? 2.6 : 1.6}" fill="${nariz ? "#ff3b3b" : "#3a2412"}"/>
+  </g>`;
+  const RENAS = [128, 176, 224, 272, 320];
+  $("treno").innerHTML = `
+    <path d="M66 36 Q100 32 ${RENAS[0] + 2} 32 M66 38 Q200 38 ${RENAS[4] + 4} 31" stroke="#d9b45a" stroke-width="1.2" fill="none"/>
+    ${RENAS.map((cx, i) => rena(cx, i === RENAS.length - 1, i)).join("")}
+    <ellipse cx="22" cy="24" rx="12" ry="10" fill="#7a4b2a"/><path d="M16 15 q6 -5 12 0" stroke="#5c3a1f" stroke-width="2" fill="none"/>
+    <rect x="15" y="22" width="9" height="8" fill="#86c9a0"/><rect x="24" y="19" width="8" height="10" fill="#e7b84c"/>
+    <circle cx="47" cy="27" r="9" fill="#d2414b"/>
+    <circle cx="49" cy="15" r="6" fill="#f3d2b5"/>
+    <path d="M43 17 Q49 28 55 17 Z" fill="#fff"/>
+    <path d="M43 12 L49 2 L56 12 Z" fill="#d2414b"/><circle cx="57" cy="4" r="2.4" fill="#fff"/>
+    <rect x="42" y="10" width="15" height="3.4" rx="1.7" fill="#fff"/>
+    <path d="M8 30 L62 30 Q71 30 70 40 L66 50 L18 50 Q8 50 8 40 Z" fill="#c8323d"/>
+    <path d="M12 34 L62 34" stroke="#e7b84c" stroke-width="2"/>
+    <path d="M20 50 L18 58 M56 50 L58 58" stroke="#e7b84c" stroke-width="2.5"/>
+    <path d="M4 58 L66 58 Q77 58 79 49" stroke="#e7b84c" stroke-width="3" fill="none" stroke-linecap="round"/>`;
 
   // Sinos nos cantos da tela (só em telas largas)
   const sinoDir = document.querySelector(".sinos.esq").cloneNode(true);
@@ -1000,7 +1001,7 @@ body { padding-bottom: 14px; }
   function treno() {
     const W = innerWidth;
     return $("treno").animate([
-      { transform: "translate(-320px, 40px) rotate(-5deg)" },
+      { transform: "translate(-360px, 40px) rotate(-5deg)" },
       { transform: `translate(${W * 0.45}px, 0px) rotate(-2deg)` },
       { transform: `translate(${W + 40}px, 26px) rotate(3deg)` }
     ], { duration: Math.max(9000, W * 9), easing: "linear" }).finished;
@@ -1026,8 +1027,8 @@ body { padding-bottom: 14px; }
   // Trem de Natal passando pelo trilho no pé da tela
   function trem() {
     const W = innerWidth;
-    return $("trem").animate([{ transform: "translateX(-260px)" }, { transform: `translateX(${W + 20}px)` }],
-      { duration: ((W + 280) / 110) * 1000, easing: "linear" }).finished;
+    return $("trem").animate([{ transform: "translateX(-420px)" }, { transform: `translateX(${W + 20}px)` }],
+      { duration: ((W + 440) / 110) * 1000, easing: "linear" }).finished;
   }
 
   // Um de cada vez: trenó, depois trem, depois trenó...
