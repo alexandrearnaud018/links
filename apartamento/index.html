@@ -957,11 +957,11 @@ body { padding-bottom: 14px; }
   noite(); setInterval(noite, 60000);
 
   // Pisca-pisca: metade acende enquanto a outra apaga, alternando
-  const LAMP = ["var(--red)", "var(--gold)", "#4fb87a", "#5b9be0"];
+  const LAMP = ["#d2414b", "#e7b84c", "#6fa8dc", "#86c9a0", "#b48ae0", "#f7f0e1", "#ff8fb1", "#f08a2c"];
   function pisca(el) {
     const n = Math.max(8, Math.floor(el.clientWidth / 28));
     if (el.childElementCount === n) return;
-    el.innerHTML = Array.from({ length: n }, (_, i) => `<i style="--c:${LAMP[i % 4]}"></i>`).join("");
+    el.innerHTML = Array.from({ length: n }, (_, i) => `<i style="--c:${LAMP[i % LAMP.length]}"></i>`).join("");
   }
   const varais = () => { pisca($("pisca-topo")); pisca($("pisca-baixo")); };
   varais();
@@ -995,50 +995,48 @@ body { padding-bottom: 14px; }
 
   if (calmo) { $("trem").style.transform = "translateX(16px)"; return; }
 
-  const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
-
-  // Trenó do Papai Noel cruzando o céu
-  function treno() {
-    const W = innerWidth;
-    return $("treno").animate([
-      { transform: "translate(-360px, 40px) rotate(-5deg)" },
-      { transform: `translate(${W * 0.45}px, 0px) rotate(-2deg)` },
-      { transform: `translate(${W + 40}px, 26px) rotate(3deg)` }
-    ], { duration: Math.max(9000, W * 9), easing: "linear" }).finished;
+  // Cada um tem o seu relógio, com intervalo sorteado (aba escondida pula a vez)
+  function agenda(fn, primeira, min, max) {
+    setTimeout(function vez() {
+      if (!document.hidden) fn();
+      setTimeout(vez, rand(min, max));
+    }, primeira);
   }
 
-  // Estrela cadente em momentos aleatórios
+  // Estrela cadente: 3 s depois de abrir, depois a cada 14 a 32 s
   function cadente() {
     const s = document.createElement("i");
     s.className = "cadente";
-    s.style.left = rand(5, 65) + "vw";
+    s.style.left = rand(5, 60) + "vw";
     s.style.top = rand(4, 40) + "vh";
     document.body.appendChild(s);
-    const a = rand(15, 35);
+    const a = rand(18, 32);
     s.animate([
       { transform: `rotate(${a}deg) translateX(0)`, opacity: 0 },
       { opacity: 1, offset: 0.2 },
-      { transform: `rotate(${a}deg) translateX(420px)`, opacity: 0 }
+      { opacity: 1, offset: 0.7 },
+      { transform: `rotate(${a}deg) translateX(${rand(360, 620)}px)`, opacity: 0 }
     ], { duration: 1300, easing: "ease-in" }).finished.then(() => s.remove());
-    setTimeout(cadente, rand(9000, 22000));
   }
-  setTimeout(cadente, 5000);
+  agenda(cadente, 3000, 14000, 32000);
 
-  // Trem de Natal passando pelo trilho no pé da tela
+  // Papai Noel: aos 9 s, depois a cada 50 a 90 s; ondula pela parte visível da tela e leva uns 15 s
+  function treno() {
+    const el = $("treno"), W = innerWidth;
+    el.style.top = 70 + rand(0, Math.max(40, Math.min(200, innerHeight - 180))) + "px";
+    const fr = [];
+    for (let i = 0; i <= 8; i++) fr.push({ transform: `translate(${-360 + ((W + 400) * i) / 8}px, ${Math.sin((i * Math.PI) / 2) * 12 - i * 3}px)` });
+    el.animate(fr, { duration: 15000, easing: "linear" });
+  }
+  agenda(treno, 9000, 50000, 90000);
+
+  // Trem: aos 22 s, depois a cada 60 a 110 s, a uns 110 px/s
   function trem() {
     const W = innerWidth;
-    return $("trem").animate([{ transform: "translateX(-420px)" }, { transform: `translateX(${W + 20}px)` }],
-      { duration: ((W + 440) / 110) * 1000, easing: "linear" }).finished;
+    $("trem").animate([{ transform: "translateX(-420px)" }, { transform: `translateX(${W + 20}px)` }],
+      { duration: ((W + 440) / 110) * 1000, easing: "linear" });
   }
-
-  // Um de cada vez: trenó, depois trem, depois trenó...
-  (async function alternar() {
-    await espera(2500);
-    for (let i = 0; ; i++) {
-      await (i % 2 ? trem() : treno());
-      await espera(rand(10000, 20000));
-    }
-  })();
+  agenda(trem, 22000, 60000, 110000);
 })();
 </script>
 </body>
