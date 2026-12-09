@@ -143,7 +143,7 @@ body::before {
 @media (prefers-reduced-motion: no-preference) {
   body::before { animation: neve 22s linear infinite; }
 }
-@keyframes neve { to { background-position: 40px 140px, 20px 120px, 160px 310px; } }
+@keyframes neve { to { background-position: 10px 140px, 50px 210px, 120px 310px; } }
 .eyebrow { color: var(--red); font-weight: 600; font-size: 15px; }
 h2 { display: flex; align-items: center; gap: 10px; }
 h2::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 3px color-mix(in srgb, var(--red) 22%, transparent); flex: none; }
@@ -184,39 +184,39 @@ li.item { flex-wrap: wrap; }
 :root[data-theme="dark"] { --cad: #fff; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --cad: #fff; } }
 
-/* Pisca-pisca: bolinhas acendem em sequência */
+/* Pisca-pisca: acende uma, apaga, acende a vizinha, alternando */
 .pisca { display: flex; justify-content: space-between; height: 20px; padding: 0 4px; background: linear-gradient(var(--muted), var(--muted)) 0 3px / 100% 1px no-repeat; }
 #pisca-topo { margin-top: -12px; }
 .pisca i { width: 8px; height: 12px; margin-top: 5px; position: relative; border-radius: 45% 45% 50% 50% / 35% 35% 65% 65%; background: var(--c); opacity: .4; }
 .pisca i::before { content: ""; position: absolute; top: -3px; left: 2px; width: 4px; height: 3px; border-radius: 1px; background: var(--muted); }
-@keyframes acende { 0%, 14% { opacity: 1; box-shadow: 0 0 9px 2px var(--c); } 24%, 100% { opacity: .4; box-shadow: none; } }
+@keyframes acende { 0%, 42% { opacity: 1; box-shadow: 0 0 9px 2px var(--c); } 50%, 92% { opacity: .4; box-shadow: none; } 100% { opacity: 1; box-shadow: 0 0 9px 2px var(--c); } }
 
 /* Título + contagem regressiva + cena */
 .hero { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px 24px; }
 .hero-txt { display: grid; gap: 14px; }
 .contagem { display: grid; gap: 7px; max-width: 340px; }
-.cont-num { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; font-weight: 600; }
-.cont-num b { font: 700 44px/1 var(--display); color: var(--red); font-variant-numeric: tabular-nums; }
-.bengala { height: 9px; border-radius: 99px; background: var(--line); overflow: hidden; }
-.bengala span { display: block; height: 100%; border-radius: 99px; background: repeating-linear-gradient(-45deg, var(--red) 0 6px, #fff 6px 12px); }
+.contador { display: flex; gap: 8px; }
+.contador div { min-width: 62px; display: grid; justify-items: center; gap: 2px; padding: 8px 6px 6px; background: var(--surface); border: 1px solid var(--line); border-top: 3px solid var(--red); border-radius: 10px; }
+.contador b { font: 500 28px/1 var(--mono); color: var(--red); font-variant-numeric: tabular-nums; }
+.contador span { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.feliz { font: 700 28px/1.2 var(--display); color: var(--red); }
 .contagem small { color: var(--muted); font-size: 12px; }
 .cena { display: flex; align-items: flex-end; gap: 8px; margin-left: auto; }
 .cena svg { flex: none; overflow: visible; }
-.sinos { width: 62px; height: 58px; align-self: flex-start; }
-.guirlanda { width: 74px; height: 80px; align-self: flex-start; }
+h1 { display: flex; align-items: center; gap: 14px; }
+.guirlanda { width: .95em; height: 1.03em; flex: none; overflow: visible; }
 .arvore-g { width: 146px; height: 170px; }
-.presentes { width: 100px; height: 98px; }
+.presentes { width: 100px; height: 62px; }
 @media (max-width: 600px) {
   .cena { margin: 0 auto; }
-  .arvore-g { width: 92px; height: 108px; } .presentes { width: 64px; height: 62px; }
-  .guirlanda { width: 48px; height: 52px; } .sinos { width: 40px; height: 38px; }
-  .cont-num b { font-size: 36px; }
+  .arvore-g { width: 92px; height: 108px; } .presentes { width: 64px; height: 40px; }
+  .contador div { min-width: 0; flex: 1; } .contador b { font-size: 22px; }
 }
 .sino { transform-box: fill-box; transform-origin: 50% 0; }
 .presente { transform-box: fill-box; transform-origin: 50% 100%; }
 .sinos.canto { display: none; position: fixed; top: 14px; width: 60px; height: 56px; z-index: 2; pointer-events: none; }
 .sinos.esq { left: 18px; } .sinos.dir { right: 18px; }
-@media (min-width: 1500px) { .sinos.canto { display: block; } }
+@media (min-width: 1440px) { .sinos.canto { display: block; } }
 
 /* Noite: estrela, bolas e luzinhas acendem */
 .estrela, .bola, .luzinha { transition: filter .6s; }
@@ -228,26 +228,28 @@ li.item { flex-wrap: wrap; }
 @keyframes luzinha { 50% { opacity: .35; } }
 
 /* Trenó, estrela cadente, confete */
-.treno { position: fixed; top: 72px; left: 0; width: 200px; height: 54px; z-index: 3; pointer-events: none; transform: translate(-320px, 0); }
-@media (max-width: 600px) { .treno { width: 150px; height: 40px; } }
+.treno { position: fixed; top: 72px; left: 0; width: 250px; height: 53px; z-index: 3; pointer-events: none; transform: translate(-320px, 0); }
+@media (max-width: 600px) { .treno { width: 180px; height: 38px; } }
 .nariz { filter: drop-shadow(0 0 3px #ff3b30); }
 .cadente { position: fixed; z-index: 0; width: 130px; height: 2px; border-radius: 2px; pointer-events: none; opacity: 0; background: linear-gradient(90deg, transparent, var(--cad)); }
 .cadente::after { content: ""; position: absolute; right: -2px; top: -2px; width: 6px; height: 6px; border-radius: 50%; background: var(--cad); box-shadow: 0 0 10px 3px var(--cad); }
 .confete { position: fixed; inset: 0; z-index: 50; pointer-events: none; overflow: hidden; }
 .confete i { position: absolute; top: 0; }
 
-/* Rodapé: pisca-pisca, trilho com trem e boneco de neve */
+/* Rodapé com boneco de neve; trilho fixo no pé da tela, onde o trem passa */
 .rodape { display: grid; gap: 4px; margin-top: -12px; }
-.trilho-cena { position: relative; height: 118px; overflow: hidden; }
-.trilho { position: absolute; left: 0; right: 0; bottom: 0; height: 7px; border-top: 2px solid var(--muted); opacity: .8;
-  background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--muted) 60%, transparent) 0 3px, transparent 3px 14px); }
-.trem { position: absolute; left: 0; bottom: 5px; width: 240px; height: 81px; z-index: 2; transform: translateX(-280px); }
-.boneco { position: absolute; right: 8%; bottom: 4px; width: 76px; height: 104px; z-index: 1; }
+.boneco-cena { position: relative; height: 112px; }
+body { padding-bottom: 14px; }
+.trilho { position: fixed; left: 0; right: 0; bottom: 0; height: 9px; z-index: 4; pointer-events: none; background-color: var(--bg); border-top: 2px solid var(--muted); opacity: .8;
+  background-image: repeating-linear-gradient(90deg, color-mix(in srgb, var(--muted) 60%, transparent) 0 3px, transparent 3px 14px); }
+.trem { position: fixed; left: 0; bottom: 6px; width: 200px; height: 68px; z-index: 5; pointer-events: none; transform: translateX(-260px); }
+.boneco { position: absolute; right: 8%; bottom: 0; width: 76px; height: 104px; z-index: 1; }
 .braco { transform-box: view-box; transform-origin: 53px 42px; }
 .fumaca { transform-box: fill-box; transform-origin: center; opacity: 0; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .pisca i { animation: acende var(--dur, 4s) linear infinite; animation-delay: calc(var(--i) * .1s); }
+  .pisca i { animation: acende 1.6s ease-in-out infinite; }
+  .pisca i:nth-child(even) { animation-delay: -.8s; }
   .sino { animation: balanca 2.2s ease-in-out infinite alternate; }
   .sino.b { animation-delay: -1.1s; }
   .presente { animation: surge .6s cubic-bezier(.3, 1.4, .5, 1) both; animation-delay: var(--d, 0s); }
@@ -279,30 +281,7 @@ li.item { flex-wrap: wrap; }
     </div>
     <div class="hero">
       <div class="hero-txt">
-        <h1>Apartamento</h1>
-        <div class="contagem" id="contagem">
-          <div class="cont-num"><span id="cd-pre"></span><b id="cd-n"></b><span id="cd-pos"></span></div>
-          <div class="bengala"><span id="cd-bar"></span></div>
-          <small id="cd-s"></small>
-        </div>
-      </div>
-      <div class="cena" aria-hidden="true">
-        <svg class="sinos" viewBox="0 0 60 56">
-          <g transform="translate(21 14) rotate(-10)"><g class="sino">
-            <path d="M0 0 C-8 0 -10 8 -10 16 C-10 22 -12 25 -15 27 H15 C12 25 10 22 10 16 C10 8 8 0 0 0Z" fill="var(--gold)"/>
-            <rect x="-15" y="26" width="30" height="3" rx="1.5" fill="#b8891c"/><circle cy="31" r="3" fill="#a67a14"/>
-            <path d="M-5 5 C-7 10 -7 16 -7 20" stroke="#fff" stroke-width="1.5" fill="none" opacity=".5"/>
-          </g></g>
-          <g transform="translate(39 14) rotate(10)"><g class="sino b">
-            <path d="M0 0 C-8 0 -10 8 -10 16 C-10 22 -12 25 -15 27 H15 C12 25 10 22 10 16 C10 8 8 0 0 0Z" fill="var(--gold)"/>
-            <rect x="-15" y="26" width="30" height="3" rx="1.5" fill="#b8891c"/><circle cy="31" r="3" fill="#a67a14"/>
-            <path d="M-5 5 C-7 10 -7 16 -7 20" stroke="#fff" stroke-width="1.5" fill="none" opacity=".5"/>
-          </g></g>
-          <path d="M30 10 C22 1 15 8 22 13 Z M30 10 C38 1 45 8 38 13 Z" fill="var(--red)"/>
-          <path d="M28 6 L18 2 L22 7Z M32 6 L42 2 L38 7Z" fill="var(--pine)"/>
-          <circle cx="30" cy="10" r="3.2" fill="var(--red)"/>
-        </svg>
-        <svg class="guirlanda" viewBox="0 0 70 76">
+        <h1>Apartamento<svg class="guirlanda" aria-hidden="true" viewBox="0 0 70 76">
           <circle cx="35" cy="33" r="22" fill="none" stroke="#1f6b44" stroke-width="12"/>
           <circle cx="35" cy="33" r="22" fill="none" stroke="#2f8a5a" stroke-width="12" stroke-dasharray="4 6"/>
           <circle cx="35" cy="33" r="22" fill="none" stroke="#165236" stroke-width="4" stroke-dasharray="2 9" stroke-dashoffset="3"/>
@@ -318,7 +297,16 @@ li.item { flex-wrap: wrap; }
           </g>
           <path d="M35 55 C25 46 19 57 27 61 Z M35 55 C45 46 51 57 43 61 Z M33 57 L27 73 L31 71 L33 75Z M37 57 L43 73 L39 71 L37 75Z" fill="var(--red)"/>
           <circle cx="35" cy="55" r="3.4" fill="#8f1d17"/>
-        </svg>
+        </svg></h1>
+        <div class="contagem" id="contagem">
+          <div class="contador" id="contador">
+            <div><b id="cd-d">–</b><span>dias</span></div><div><b id="cd-h">–</b><span>horas</span></div>
+            <div><b id="cd-m">–</b><span>min</span></div><div><b id="cd-sg">–</b><span>seg</span></div>
+          </div>
+          <small id="cd-s"></small>
+        </div>
+      </div>
+      <div class="cena" aria-hidden="true">
         <svg class="arvore-g" viewBox="0 0 120 140">
           <rect x="53" y="121" width="14" height="17" rx="2" fill="#7a4b2a"/>
           <path d="M60 62 L106 120 Q60 130 14 120 Z" fill="var(--pine)"/>
@@ -333,7 +321,7 @@ li.item { flex-wrap: wrap; }
           <g id="bolas"></g>
           <path class="estrela" d="M60 1 L62.47 7.6 L69.51 7.91 L64 12.3 L65.88 19.09 L60 15.2 L54.12 19.09 L56 12.3 L50.49 7.91 L57.53 7.6 Z" fill="var(--gold)"/>
         </svg>
-        <svg class="presentes" id="presentes" viewBox="0 -8 90 88"></svg>
+        <svg class="presentes" id="presentes" viewBox="0 8 100 62"></svg>
       </div>
     </div>
     <div class="stats" id="stats" hidden>
@@ -409,7 +397,7 @@ li.item { flex-wrap: wrap; }
 
   <div class="rodape" aria-hidden="true">
     <div class="pisca" id="pisca-baixo"></div>
-    <div class="trilho-cena">
+    <div class="boneco-cena">
       <svg class="boneco" viewBox="0 -10 80 110">
         <ellipse cx="40" cy="97" rx="26" ry="3" fill="#000" opacity=".15"/>
         <path d="M27 42 L8 32 M15 36 L12 28" stroke="#7a4b2a" stroke-width="2.2" stroke-linecap="round" fill="none"/>
@@ -425,7 +413,28 @@ li.item { flex-wrap: wrap; }
         <path d="M40 21 L50 23 L40 24.5 Z" fill="#e67e22"/>
         <rect x="29" y="29" width="22" height="5" rx="2" fill="var(--red)"/><rect x="44" y="31" width="5" height="13" rx="1.5" fill="var(--red)"/>
       </svg>
-      <div class="trem" id="trem">
+    </div>
+  </div>
+</main>
+
+<svg class="sinos canto esq" aria-hidden="true" viewBox="0 0 60 56">
+          <g transform="translate(21 14) rotate(-10)"><g class="sino">
+            <path d="M0 0 C-8 0 -10 8 -10 16 C-10 22 -12 25 -15 27 H15 C12 25 10 22 10 16 C10 8 8 0 0 0Z" fill="var(--gold)"/>
+            <rect x="-15" y="26" width="30" height="3" rx="1.5" fill="#b8891c"/><circle cy="31" r="3" fill="#a67a14"/>
+            <path d="M-5 5 C-7 10 -7 16 -7 20" stroke="#fff" stroke-width="1.5" fill="none" opacity=".5"/>
+          </g></g>
+          <g transform="translate(39 14) rotate(10)"><g class="sino b">
+            <path d="M0 0 C-8 0 -10 8 -10 16 C-10 22 -12 25 -15 27 H15 C12 25 10 22 10 16 C10 8 8 0 0 0Z" fill="var(--gold)"/>
+            <rect x="-15" y="26" width="30" height="3" rx="1.5" fill="#b8891c"/><circle cy="31" r="3" fill="#a67a14"/>
+            <path d="M-5 5 C-7 10 -7 16 -7 20" stroke="#fff" stroke-width="1.5" fill="none" opacity=".5"/>
+          </g></g>
+          <path d="M30 10 C22 1 15 8 22 13 Z M30 10 C38 1 45 8 38 13 Z" fill="var(--red)"/>
+          <path d="M28 6 L18 2 L22 7Z M32 6 L42 2 L38 7Z" fill="var(--pine)"/>
+          <circle cx="30" cy="10" r="3.2" fill="var(--red)"/>
+        </svg>
+
+<div class="trilho" aria-hidden="true"></div>
+<div class="trem" id="trem" aria-hidden="true">
         <svg viewBox="0 -24 260 88" width="100%" height="100%">
           <circle class="fumaca" cx="217" cy="0" r="5" fill="#cfd4d8"/>
           <circle class="fumaca" cx="217" cy="0" r="5" fill="#cfd4d8" style="animation-delay:.5s"/>
@@ -449,17 +458,15 @@ li.item { flex-wrap: wrap; }
           </g>
         </svg>
       </div>
-      <div class="trilho"></div>
-    </div>
-  </div>
-</main>
 
-<svg class="treno" id="treno" viewBox="0 0 240 64" aria-hidden="true">
-  <path d="M66 38 L228 33" stroke="var(--gold)" stroke-width="1.2"/>
+<svg class="treno" id="treno" viewBox="0 0 300 64" aria-hidden="true">
+  <path d="M66 38 L296 32" stroke="var(--gold)" stroke-width="1.2"/>
   <path d="M52 30 L100 33" stroke="#6b4a2b" stroke-width="1"/>
-  <g transform="translate(110 0)"><g class="rena"></g></g>
-  <g transform="translate(156 0)"><g class="rena" style="animation-delay:-.15s"></g></g>
-  <g transform="translate(202 0)"><g class="rena lider" style="animation-delay:-.3s"></g></g>
+  <g transform="translate(106 0)"><g class="rena"></g></g>
+  <g transform="translate(146 0)"><g class="rena" style="animation-delay:-.1s"></g></g>
+  <g transform="translate(186 0)"><g class="rena" style="animation-delay:-.2s"></g></g>
+  <g transform="translate(226 0)"><g class="rena" style="animation-delay:-.3s"></g></g>
+  <g transform="translate(266 0)"><g class="rena lider" style="animation-delay:-.4s"></g></g>
   <path d="M6 54 H70 Q80 54 78 46 M20 46 V54 M58 46 V54" stroke="var(--gold)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
   <circle cx="22" cy="30" r="10" fill="#8a5a33"/>
   <circle cx="44" cy="30" r="10" fill="#d62f2a"/>
@@ -882,15 +889,25 @@ li.item { flex-wrap: wrap; }
   // Contagem regressiva e quantos enfeites a árvore já ganhou (um por dia de dezembro, até 24)
   const agora = new Date();
   const hoje = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate());
-  const dias = Math.round((new Date(hoje.getFullYear(), 11, 25) - hoje) / 864e5);
   const enfeites = hoje.getMonth() === 11 ? Math.min(hoje.getDate(), 24) : 0;
-  let pre = "Faltam", n = dias, pos = "dias para o Natal";
-  if (dias === 1) { pre = "Falta"; pos = "dia · hoje é véspera de Natal!"; }
-  if (dias === 0) { pre = ""; n = "🎅"; pos = "Feliz Natal!"; }
-  if (dias < 0) { pre = ""; n = "✨"; pos = "Boas festas e feliz Ano Novo!"; }
-  $("cd-pre").textContent = pre; $("cd-n").textContent = n; $("cd-pos").textContent = pos;
-  $("cd-bar").style.width = (enfeites / 24) * 100 + "%";
-  $("cd-s").textContent = enfeites ? `A árvore ganha um enfeite por dia · ${enfeites} de 24` : "Em dezembro a árvore ganha um enfeite por dia";
+  $("cd-s").textContent = "para o Natal · " + (enfeites ? `a árvore ganha um enfeite por dia (${enfeites} de 24)` : "em dezembro a árvore ganha um enfeite por dia");
+  const dois = (x) => String(x).padStart(2, "0");
+  function contador() {
+    const agora = new Date(), natal = new Date(agora.getFullYear(), 11, 25);
+    let ms = natal - agora;
+    if (ms <= 0) {
+      $("contador").outerHTML = `<p class="feliz">${agora.getMonth() === 11 && agora.getDate() === 25 ? "Feliz Natal! 🎅" : "Boas festas e feliz Ano Novo! ✨"}</p>`;
+      $("cd-s").hidden = true;
+      return;
+    }
+    const seg = Math.floor(ms / 1000);
+    $("cd-d").textContent = Math.floor(seg / 86400);
+    $("cd-h").textContent = dois(Math.floor(seg / 3600) % 24);
+    $("cd-m").textContent = dois(Math.floor(seg / 60) % 60);
+    $("cd-sg").textContent = dois(seg % 60);
+    setTimeout(contador, 1000 - (Date.now() % 1000));
+  }
+  contador();
 
   // Bolas da árvore, na ordem em que vão aparecendo
   const ORN = [[60,92],[48,62],[74,100],[60,30],[34,108],[72,60],[86,106],[52,42],[26,118],[60,70],[94,118],[68,44],
@@ -901,19 +918,21 @@ li.item { flex-wrap: wrap; }
     return `<g transform="translate(${x} ${y})"><g class="bola" style="color:${c};--d:-${((i * 0.37) % 2.6).toFixed(2)}s"><circle r="3.4" fill="${c}"/><circle cx="-1.1" cy="-1.1" r="1" fill="#fff" opacity=".7"/></g></g>`;
   }).join("");
 
-  // Presentes empilhados: um a cada 4 enfeites (de 1 a 6)
-  const GIFTS = [[0,52,28,28,"var(--red)","var(--gold)"],[30,52,26,28,"var(--gold)","var(--red)"],[58,52,30,28,"var(--pine)","var(--red)"],
-                 [10,30,26,22,"#5b9be0","#fff"],[44,30,30,22,"#c94f7c","var(--gold)"],[26,10,24,20,"#dfe4ea","var(--red)"]];
-  const nGifts = Math.min(6, Math.max(1, Math.ceil(enfeites / 4)));
-  $("presentes").innerHTML = GIFTS.slice(0, nGifts).map(([x, y, w, h, cor, fita], i) => {
-    const cx = x + w / 2;
-    return `<g class="presente" style="--d:${i * 0.12}s">
-      <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5" fill="${cor}"/>
-      <rect x="${x - 1}" y="${y}" width="${w + 2}" height="5" rx="1" fill="#000" opacity=".14"/>
-      <rect x="${cx - 2}" y="${y}" width="4" height="${h}" fill="${fita}"/>
-      <rect x="${x}" y="${y + h / 2 - 2}" width="${w}" height="4" fill="${fita}"/>
-      <ellipse cx="${cx - 4}" cy="${y - 2.5}" rx="4" ry="2.6" fill="none" stroke="${fita}" stroke-width="2"/>
-      <ellipse cx="${cx + 4}" cy="${y - 2.5}" rx="4" ry="2.6" fill="none" stroke="${fita}" stroke-width="2"/>
+  // Presentes empilhados: um a cada 2 dias (até 12), de baixo para cima
+  const PAPEL = [["var(--red)", "var(--gold)"], ["var(--gold)", "var(--red)"], ["var(--pine)", "var(--red)"], ["#5b9be0", "#fff"], ["#c94f7c", "var(--gold)"], ["#dfe4ea", "var(--red)"]];
+  const GIFTS = [[0,54,18,16],[20,54,18,16],[40,54,20,16],[62,54,16,16],[80,54,18,16],
+                 [8,40,18,14],[28,40,18,14],[48,40,18,14],[68,40,18,14],
+                 [26,27,18,13],[48,27,18,13],[37,15,18,12]];
+  const nGifts = Math.min(12, Math.max(1, Math.ceil(enfeites / 2)));
+  $("presentes").innerHTML = GIFTS.slice(0, nGifts).map(([x, y, w, h], i) => {
+    const [cor, fita] = PAPEL[i % PAPEL.length], cx = x + w / 2;
+    return `<g class="presente" style="--d:${i * 0.08}s">
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1" fill="${cor}"/>
+      <rect x="${x - .6}" y="${y}" width="${w + 1.2}" height="3" rx=".6" fill="#000" opacity=".14"/>
+      <rect x="${cx - 1.5}" y="${y}" width="3" height="${h}" fill="${fita}"/>
+      <rect x="${x}" y="${y + h / 2 - 1.5}" width="${w}" height="3" fill="${fita}"/>
+      <ellipse cx="${cx - 3}" cy="${y - 1.8}" rx="3" ry="1.9" fill="none" stroke="${fita}" stroke-width="1.5"/>
+      <ellipse cx="${cx + 3}" cy="${y - 1.8}" rx="3" ry="1.9" fill="none" stroke="${fita}" stroke-width="1.5"/>
     </g>`;
   }).join("");
 
@@ -928,22 +947,22 @@ li.item { flex-wrap: wrap; }
   });
 
   // Sinos nos cantos da tela (só em telas largas)
-  const sinos = document.querySelector(".cena .sinos");
-  ["esq", "dir"].forEach((lado) => { const c = sinos.cloneNode(true); c.classList.add("canto", lado); c.setAttribute("aria-hidden", "true"); document.body.appendChild(c); });
+  const sinoDir = document.querySelector(".sinos.esq").cloneNode(true);
+  sinoDir.classList.replace("esq", "dir");
+  document.body.appendChild(sinoDir);
 
   // Noite (18h às 6h): estrela, bolas e luzinhas acendem
   const noite = () => { const h = new Date().getHours(); document.documentElement.classList.toggle("noite", h >= 18 || h < 6); };
   noite(); setInterval(noite, 60000);
 
-  // Pisca-pisca: as bolinhas acendem uma depois da outra
+  // Pisca-pisca: metade acende enquanto a outra apaga, alternando
   const LAMP = ["var(--red)", "var(--gold)", "#4fb87a", "#5b9be0"];
-  function pisca(el, inverte) {
+  function pisca(el) {
     const n = Math.max(8, Math.floor(el.clientWidth / 28));
     if (el.childElementCount === n) return;
-    el.style.setProperty("--dur", (n * 0.1).toFixed(1) + "s");
-    el.innerHTML = Array.from({ length: n }, (_, i) => `<i style="--c:${LAMP[i % 4]};--i:${inverte ? n - i : i}"></i>`).join("");
+    el.innerHTML = Array.from({ length: n }, (_, i) => `<i style="--c:${LAMP[i % 4]}"></i>`).join("");
   }
-  const varais = () => { pisca($("pisca-topo")); pisca($("pisca-baixo"), true); };
+  const varais = () => { pisca($("pisca-topo")); pisca($("pisca-baixo")); };
   varais();
   let t; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(varais, 200); });
 
@@ -975,16 +994,17 @@ li.item { flex-wrap: wrap; }
 
   if (calmo) { $("trem").style.transform = "translateX(16px)"; return; }
 
-  // Trenó do Papai Noel cruzando o céu de tempos em tempos
+  const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
+
+  // Trenó do Papai Noel cruzando o céu
   function treno() {
     const W = innerWidth;
-    $("treno").animate([
+    return $("treno").animate([
       { transform: "translate(-320px, 40px) rotate(-5deg)" },
       { transform: `translate(${W * 0.45}px, 0px) rotate(-2deg)` },
       { transform: `translate(${W + 40}px, 26px) rotate(3deg)` }
-    ], { duration: Math.max(9000, W * 9), easing: "linear" }).finished.then(() => setTimeout(treno, rand(40000, 70000)));
+    ], { duration: Math.max(9000, W * 9), easing: "linear" }).finished;
   }
-  setTimeout(treno, 2500);
 
   // Estrela cadente em momentos aleatórios
   function cadente() {
@@ -1003,13 +1023,21 @@ li.item { flex-wrap: wrap; }
   }
   setTimeout(cadente, 5000);
 
-  // Trem de Natal passando no rodapé
+  // Trem de Natal passando pelo trilho no pé da tela
   function trem() {
-    const el = $("trem"), W = el.parentElement.clientWidth;
-    el.animate([{ transform: "translateX(-280px)" }, { transform: `translateX(${W + 20}px)` }],
-      { duration: ((W + 300) / 85) * 1000, easing: "linear" }).finished.then(() => setTimeout(trem, rand(6000, 14000)));
+    const W = innerWidth;
+    return $("trem").animate([{ transform: "translateX(-260px)" }, { transform: `translateX(${W + 20}px)` }],
+      { duration: ((W + 280) / 110) * 1000, easing: "linear" }).finished;
   }
-  trem();
+
+  // Um de cada vez: trenó, depois trem, depois trenó...
+  (async function alternar() {
+    await espera(2500);
+    for (let i = 0; ; i++) {
+      await (i % 2 ? trem() : treno());
+      await espera(rand(10000, 20000));
+    }
+  })();
 })();
 </script>
 </body>
