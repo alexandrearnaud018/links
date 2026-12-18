@@ -484,7 +484,7 @@ body { padding-bottom: 14px; }
 
   // Evita que uma leitura antiga da planilha apague um item recém-criado:
   // não lê enquanto há gravação em andamento e descarta respostas que chegam depois de uma gravação
-  let gravando = 0, geracao = 0;
+  let gravando = 0, geracao = 0, fila = Promise.resolve();
 
   async function carregar() {
     if (gravando && loaded) return;
@@ -510,7 +510,11 @@ body { padding-bottom: 14px; }
     render();
     gravando++; geracao++;
     let erro = null;
-    try { await remoto(); } catch (e) { erro = e; }
+    // Fila: cada gravação só sai depois da anterior terminar, para chegarem na ordem certa
+    // (ex.: marcar um item logo depois de criá-lo não pode chegar antes da criação)
+    const vez = fila.then(() => remoto());
+    fila = vez.catch(() => {});
+    try { await vez; } catch (e) { erro = e; }
     gravando--; geracao++;
     if (!erro) { msg(""); return true; }
     if (erro.code === "senha") { setSenha(""); mostrarLogin("Senha incorreta."); return false; }
