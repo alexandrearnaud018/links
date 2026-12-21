@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>
-/* Layout: header com quatro números, depois quatro colunas (Dia a dia compras | Tarefas da semana | Compras casa | Tarefas) que viram uma no celular. Tema de Natal. */
+/* Layout: header com quatro números, depois quatro colunas (compras do dia a dia, título = hoje | tarefas da semana por dia, título = Semana N | Compras casa | Tarefas) que viram uma no celular. Tema de Natal. */
 :root {
   --bg: #f8f3ea;
   --surface: #fffdf8;
@@ -149,6 +149,14 @@ h2 { display: flex; align-items: center; gap: 10px; }
 h2::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 3px color-mix(in srgb, var(--red) 22%, transparent); flex: none; }
 .col:nth-child(even) h2::before { background: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
 .stat.main { border-top: 3px solid var(--red); }
+
+/* ---------- Tarefas da semana separadas por dia ---------- */
+.dias { display: grid; gap: 14px; }
+.dia h3 .data { font-weight: 400; letter-spacing: .04em; }
+.dia.passado h3 { opacity: .6; }
+.dia.hoje h3 { color: var(--accent); }
+.dia.hoje ul { box-shadow: 0 0 0 2px var(--accent); border-radius: 8px; }
+.dia li.empty { padding: 6px 14px; font-size: 13px; }
 
 /* ---------- Ocultar marcados ---------- */
 .botoes { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
@@ -338,7 +346,7 @@ body { padding-bottom: 14px; }
 
   <div class="cols" id="app" hidden>
     <section class="col">
-      <h2>Dia a dia · compras</h2>
+      <h2 id="h-hoje">Dia a dia · compras</h2>
       <form class="add" id="f-mercado">
         <input type="text" id="m-nome" placeholder="Ex.: detergente" required aria-label="Item do dia a dia">
         <button class="btn" type="submit">Adicionar</button>
@@ -348,12 +356,13 @@ body { padding-bottom: 14px; }
     </section>
 
     <section class="col">
-      <h2>Tarefas da semana</h2>
+      <h2 id="h-semana">Tarefas da semana</h2>
       <form class="add" id="f-rotina">
         <input type="text" id="r-nome" placeholder="Ex.: tirar o lixo" required aria-label="Tarefa da semana">
+        <select id="r-dia" aria-label="Dia da semana"></select>
         <button class="btn" type="submit">Adicionar</button>
       </form>
-      <div class="group"><h3>A fazer <span class="count" id="n-r-pendente"></span></h3><ul id="l-r-pendente"></ul></div>
+      <div class="dias" id="r-dias"></div>
       <div class="group feitos"><h3>Feitas esta semana <span class="count" id="n-r-feito"></span></h3><ul id="l-r-feito"></ul></div>
     </section>
 
@@ -539,13 +548,28 @@ body { padding-bottom: 14px; }
   const statusCompra = (status, valor) => (status === "comprado" && !valor ? "sem_custo" : status);
   const fmtValorInput = (v) => (typeof v === "number" ? String(v).replace(".", ",") : "");
 
-  // Tarefas da semana: "feito" guarda em valor a segunda-feira da semana (AAAAMMDD) e volta a "a fazer" na semana seguinte
+  // Tarefas da semana: o campo valor guarda o dia (1 = segunda … 7 = domingo; vazio = sem dia).
+  // Quando feita, guarda AAAAMMDD da segunda-feira da semana seguido do dia (AAAAMMDDd) e volta a "a fazer" na semana seguinte.
+  // (Itens antigos podem ter só AAAAMMDD: contam como sem dia.)
+  const DIAS = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
+  const segunda = () => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d; };
   function semana() {
-    const d = new Date();
-    d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+    const d = segunda();
     return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
   }
-  const rotinaDaSemana = (it) => (it.tipo === "rotina" && it.status === "feito" && Number(it.valor) !== semana() ? Object.assign(it, { status: "pendente" }) : it);
+  const hojeDia = () => ((new Date().getDay() + 6) % 7) + 1;
+  const dataDoDia = (k) => { const d = segunda(); d.setDate(d.getDate() + k - 1); return d; };
+  const nomeDia = (k) => DIAS[k % 7];
+  function numeroSemana(d) {
+    const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+    t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7));
+    return Math.ceil(((t - Date.UTC(t.getUTCFullYear(), 0, 1)) / 864e5 + 1) / 7);
+  }
+  const diaDe = (it) => { const v = Number(it.valor) || 0; return v >= 1e8 ? v % 10 : v >= 1e7 ? 0 : v >= 1 && v <= 7 ? v : 0; };
+  const semanaFeita = (it) => { const v = Number(it.valor) || 0; return v >= 1e8 ? Math.floor(v / 10) : v >= 1e7 ? v : 0; };
+  const valorRotina = (dia, feito) => (feito ? semana() * 10 + dia : dia || null);
+  const rotinaDaSemana = (it) => (it.tipo === "rotina" && it.status === "feito" && semanaFeita(it) !== semana() ? Object.assign(it, { status: "pendente", valor: diaDe(it) || null }) : it);
+  const opcoesDia = (sel) => [1, 2, 3, 4, 5, 6, 7, 0].map((k) => `<option value="${k}"${k === sel ? " selected" : ""}>${k ? nomeDia(k) + ", " + dataDoDia(k).getDate() : "Sem dia"}</option>`).join("");
 
   function msg(text) { const m = $("msg"); m.textContent = text || ""; m.hidden = !text; }
 
@@ -584,6 +608,7 @@ body { padding-bottom: 14px; }
         <input type="text" id="e-nome" value="${esc(it.nome)}" required aria-label="Nome">
         ${isCompra ? `<input type="text" id="e-valor" class="valor-in" value="${esc(fmtValorInput(it.valor))}" placeholder="Valor R$" inputmode="decimal" aria-label="Valor">` : ""}
         <input type="text" id="e-obs" value="${esc(it.obs || "")}" placeholder="Observação" aria-label="Observação">
+        ${it.tipo === "rotina" ? `<select id="e-dia" aria-label="Dia da semana">${opcoesDia(diaDe(it))}</select>` : ""}
         <select id="e-status" aria-label="Situação">${opts.map(([v, l]) => `<option value="${v}"${it.status === v ? " selected" : ""}>${l}</option>`).join("")}</select>
         <div class="row-end">
           <button class="btn" type="submit">Salvar</button>
@@ -622,7 +647,7 @@ body { padding-bottom: 14px; }
   const EMPTY = {
     "c-pendente": "Nada pendente.", "c-comprado": "Nenhuma compra registrada.", "c-sem_custo": "Nenhum item.",
     "t-pendente": "Nenhuma tarefa. Adicione a primeira acima.", "t-feito": "Nenhuma tarefa concluída ainda.",
-    "r-pendente": "Tudo feito nesta semana.", "r-feito": "Nada feito nesta semana ainda.",
+    "r-feito": "Nada feito nesta semana ainda.",
     "m-pendente": "Nada na lista.", "m-comprado": "Nada comprado ainda."
   };
 
@@ -637,6 +662,22 @@ body { padding-bottom: 14px; }
         : list.length ? list.map((it, i) => itemHTML(it, i, list.length)).join("") : `<li class="empty">${EMPTY[key]}</li>`;
       $("n-" + key).textContent = loaded ? list.length : "";
     }
+    // Títulos com a data de hoje e o número da semana
+    const agora = new Date();
+    $("h-hoje").textContent = DIAS[agora.getDay()] + ", " + agora.getDate();
+    $("h-semana").textContent = "Semana " + numeroSemana(agora);
+    if ($("r-dia").dataset.semana !== String(semana()) + hojeDia()) { $("r-dia").innerHTML = opcoesDia(hojeDia()); $("r-dia").dataset.semana = String(semana()) + hojeDia(); }
+    // Tarefas da semana a fazer, uma lista por dia (de segunda a domingo; "Sem dia" só se houver)
+    const rotinas = groupList("rotina", "pendente"), hoje = hojeDia();
+    $("r-dias").innerHTML = [1, 2, 3, 4, 5, 6, 7, 0].map((k) => {
+      const list = rotinas.filter((i) => diaDe(i) === k);
+      if (!k && !list.length) return "";
+      const cls = !k ? "" : k === hoje ? " hoje" : k < hoje ? " passado" : "";
+      const titulo = k ? `${nomeDia(k)} <span class="data">${dataDoDia(k).getDate()}</span>${k === hoje ? " · hoje" : ""}` : "Sem dia";
+      const lis = !loaded ? `<li class="empty">Carregando…</li>`
+        : list.length ? list.map((it, i) => itemHTML(it, i, list.length)).join("") : `<li class="empty">${k === hoje ? "Nada para hoje." : "Livre."}</li>`;
+      return `<div class="group dia${cls}"><h3>${titulo} <span class="count">${loaded && list.length ? list.length : ""}</span></h3><ul>${lis}</ul></div>`;
+    }).join("");
     const compras = items.filter((i) => i.tipo === "compra");
     const comprados = compras.filter((i) => i.status === "comprado");
     const pend = compras.filter((i) => i.status === "pendente");
@@ -718,7 +759,7 @@ body { padding-bottom: 14px; }
   $("f-rotina").addEventListener("submit", (e) => {
     e.preventDefault();
     const nome = $("r-nome").value.trim(); if (!nome) return;
-    adicionar({ id: slug(nome), tipo: "rotina", nome, status: "pendente", valor: null, obs: "", ordem: null });
+    adicionar({ id: slug(nome), tipo: "rotina", nome, status: "pendente", valor: valorRotina(Number($("r-dia").value), false), obs: "", ordem: null });
     $("r-nome").value = "";
   });
 
@@ -741,7 +782,7 @@ body { padding-bottom: 14px; }
       const campos = { nome: $("e-nome").value.trim() || it.nome, obs: $("e-obs").value.trim(), status: $("e-status").value };
       if (it.tipo === "compra") { campos.valor = parseValor($("e-valor").value); campos.status = statusCompra(campos.status, campos.valor); }
       if (campos.status === "pendente" && it.status !== "pendente") campos.ordem = proximaOrdem(it.tipo, "pendente");
-      if (it.tipo === "rotina" && campos.status === "feito" && it.status !== "feito") campos.valor = semana();
+      if (it.tipo === "rotina") campos.valor = valorRotina(Number($("e-dia").value), campos.status === "feito");
       editing = null; confirmDel = null;
       patch(id, campos);
     }
@@ -765,7 +806,7 @@ body { padding-bottom: 14px; }
     const id = c.dataset.id, feito = c.checked, tipo = find(id).tipo;
     const campos = { status: feito ? FEITO[tipo] : "pendente" };
     if (!feito) campos.ordem = proximaOrdem(tipo, "pendente");
-    if (tipo === "rotina" && feito) campos.valor = semana();
+    if (tipo === "rotina") campos.valor = valorRotina(diaDe(find(id)), feito);
     patch(id, campos);
   });
 
