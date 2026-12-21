@@ -156,6 +156,8 @@ h2::before { content: ""; width: 10px; height: 10px; border-radius: 50%; backgro
 .dia.passado h3 { opacity: .6; }
 .dia.hoje h3 { color: var(--accent); }
 .dia.hoje ul { box-shadow: 0 0 0 2px var(--accent); border-radius: 8px; }
+.dia.alvo ul { box-shadow: 0 0 0 2px var(--accent); border-radius: 8px; background: var(--accent-soft); }
+.dia.alvo h3 { color: var(--accent); }
 .escolher-dia { padding: 4px 8px; font-size: 13px; width: auto; }
 .dia li.empty { padding: 6px 14px; font-size: 13px; }
 
@@ -595,6 +597,20 @@ body { padding-bottom: 14px; }
     write(() => { for (const [id, v] of Object.entries(ordens)) find(id).ordem = v; }, () => api("ordenar", { ordens }));
   }
 
+  // Muda a tarefa da semana de dia e grava a ordem entre os novos vizinhos (renumera o dia se não houver espaço)
+  function moverDia(movedId, dia, ids) {
+    const list = ids.map(find).filter(Boolean);
+    const k = list.findIndex((i) => i.id === movedId);
+    const prev = list[k - 1], next = list[k + 1];
+    const kp = prev && sortKey(prev), kn = next && sortKey(next);
+    let val = !prev && !next ? proximaOrdem("rotina", "pendente") : !prev ? kn - 1 : !next ? kp + 1 : (kp + kn) / 2;
+    const ordens = {};
+    if (!isFinite(val) || (prev && !(val > kp)) || (next && !(val < kn))) { list.forEach((it, i) => { ordens[it.id] = i + 1; }); val = ordens[movedId]; }
+    const valor = valorRotina(dia, false);
+    write(() => { Object.assign(find(movedId), { valor, ordem: val }); for (const [id, v] of Object.entries(ordens)) find(id).ordem = v; },
+      async () => { await api("salvar", { item: { id: movedId, valor, ordem: val } }); if (Object.keys(ordens).length) await api("ordenar", { ordens }); });
+  }
+
   function itemHTML(it, idx, n) {
     const id = esc(it.id);
     const isCompra = it.tipo === "compra";
@@ -635,7 +651,7 @@ body { padding-bottom: 14px; }
     }
     const pend = it.status === "pendente";
     const p = pend ? tier(idx, n) : 0;
-    const canDrag = pend && n > 1;
+    const canDrag = pend && (n > 1 || it.tipo === "rotina");
     if (pend) left += `<span class="rank p${p}${canDrag ? " handle" : ""}" title="Prioridade ${idx + 1} de ${n}${canDrag ? " · arraste para reordenar" : ""}">${idx + 1}</span>`;
     const escolherDia = it.tipo === "rotina" && pend && !diaDe(it)
       ? `<select class="escolher-dia" data-act="dia" data-id="${id}" aria-label="Escolher dia"><option value="" selected>Escolher dia…</option>${[1, 2, 3, 4, 5, 6, 7].map((k) => `<option value="${k}">${nomeDia(k)}, ${dataDoDia(k).getDate()}</option>`).join("")}</select>` : "";
@@ -679,7 +695,7 @@ body { padding-bottom: 14px; }
       const titulo = k ? `${nomeDia(k)} <span class="data">${dataDoDia(k).getDate()}</span>${k === hoje ? " · hoje" : ""}` : "Sem dia";
       const lis = !loaded ? `<li class="empty">Carregando…</li>`
         : list.length ? list.map((it, i) => itemHTML(it, i, list.length)).join("") : `<li class="empty">${k === hoje ? "Nada para hoje." : "Livre."}</li>`;
-      return `<div class="group dia${cls}"><h3>${titulo} <span class="count">${loaded && list.length ? list.length : ""}</span></h3><ul>${lis}</ul></div>`;
+      return `<div class="group dia${cls}"><h3>${titulo} <span class="count">${loaded && list.length ? list.length : ""}</span></h3><ul data-dia="${k}">${lis}</ul></div>`;
     }).join("");
     const compras = items.filter((i) => i.tipo === "compra");
     const comprados = compras.filter((i) => i.status === "comprado");
@@ -837,10 +853,29 @@ body { padding-bottom: 14px; }
     try { d.li.setPointerCapture(e.pointerId); } catch (_) {}
     d.raf = requestAnimationFrame(autoScroll);
   }
+  // Tarefas da semana: arrastar para outro dia. Devolve a <ul> do dia sob o ponteiro (ou a atual, se estiver entre dias)
+  function diaSobPonteiro(d) {
+    if (!d.ul.dataset.dia) return null;
+    for (const g of document.querySelectorAll("#r-dias .dia")) {
+      const b = g.getBoundingClientRect();
+      if (d.lastY >= b.top && d.lastY <= b.bottom && d.lastX >= b.left && d.lastX <= b.right) return g.querySelector("ul");
+    }
+    return d.alvo || d.ul;
+  }
   function updateDrag() {
     const d = drag, r = d.rects, from = d.from;
     const dy = d.lastY + scrollY - d.startPageY;
     d.li.style.transform = `translateY(${dy}px) scale(1.015)`;
+    const ul = diaSobPonteiro(d);
+    if (ul) {
+      const alvo = ul === d.ul ? null : ul;
+      if (alvo !== d.alvo) {
+        if (d.alvo) d.alvo.parentElement.classList.remove("alvo");
+        if (alvo) alvo.parentElement.classList.add("alvo");
+        d.alvo = alvo;
+      }
+      if (alvo) { d.to = from; d.lis.forEach((x, i) => { if (i !== from) x.style.transform = ""; }); return; }
+    }
     const center = r[from].top + r[from].h / 2 + dy;
     let to = from;
     for (let i = from + 1; i < r.length; i++) if (center > r[i].top + r[i].h / 2) to = i;
@@ -861,7 +896,7 @@ body { padding-bottom: 14px; }
   }
   document.addEventListener("pointermove", (e) => {
     if (!drag || e.pointerId !== drag.pid) return;
-    drag.lastY = e.clientY;
+    drag.lastY = e.clientY; drag.lastX = e.clientX;
     if (!drag.active) { if (Math.abs(e.clientY - drag.startY) < 4) return; startDrag(e); }
     e.preventDefault();
     updateDrag();
@@ -871,6 +906,21 @@ body { padding-bottom: 14px; }
     const d = drag;
     if (!d.active) { drag = null; if (renderPending) render(); return; }
     cancelAnimationFrame(d.raf);
+    if (d.alvo) {
+      // Solta em outro dia: entra na posição do ponteiro entre as tarefas daquele dia
+      const alvo = d.alvo, y = d.lastY;
+      const outros = [...alvo.querySelectorAll("li.item[data-id]")];
+      let pos = outros.findIndex((x) => { const b = x.getBoundingClientRect(); return y < b.top + b.height / 2; });
+      if (pos < 0) pos = outros.length;
+      const ids = outros.map((x) => x.dataset.id);
+      ids.splice(pos, 0, d.li.dataset.id);
+      drag = null;
+      document.body.classList.remove("is-dragging");
+      alvo.parentElement.classList.remove("alvo");
+      d.lis.forEach((x) => { x.style.transform = ""; x.classList.remove("dragging", "settling"); });
+      moverDia(d.li.dataset.id, Number(alvo.dataset.dia), ids);
+      return;
+    }
     const r = d.rects, { from, to } = d;
     let final = 0;
     if (to > from) for (let i = from + 1; i <= to; i++) final += r[i].h;
