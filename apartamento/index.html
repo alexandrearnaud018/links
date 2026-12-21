@@ -255,7 +255,7 @@ body { padding-bottom: 14px; }
 .boneco { position: absolute; right: 18px; bottom: -6px; width: 76px; height: 104px; z-index: 1; }
 /* Pisca-pisca de ponta a ponta da tela */
 body { overflow-x: clip; }
-.pisca, .boneco-cena { width: 100vw; margin-left: calc(50% - 50vw); box-sizing: border-box; }
+.pisca, .boneco-cena { width: calc(100vw - var(--sb, 0px)); margin-left: calc(50% - 50vw + var(--sb, 0px) / 2); box-sizing: border-box; }
 .musica .m-on { display: none; } .musica.tocando .m-on { display: inline; } .musica.tocando .m-off { display: none; }
 .braco { transform-box: view-box; transform-origin: 53px 42px; }
 .fumaca { transform-box: fill-box; transform-origin: center; opacity: 0; }
@@ -1069,7 +1069,7 @@ body { overflow-x: clip; }
     if (el.childElementCount === n) return;
     el.innerHTML = Array.from({ length: n }, (_, i) => `<i style="--c:${LAMP[i % LAMP.length]}"></i>`).join("");
   }
-  const varais = () => { pisca($("pisca-topo")); pisca($("pisca-baixo")); };
+  const varais = () => { document.documentElement.style.setProperty("--sb", (innerWidth - document.documentElement.clientWidth) + "px"); pisca($("pisca-topo")); pisca($("pisca-baixo")); };
   varais();
   let t; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(varais, 200); });
 
