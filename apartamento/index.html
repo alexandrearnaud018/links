@@ -235,10 +235,10 @@ h1 { display: flex; align-items: center; gap: 14px; }
 @keyframes luzinha { 50% { opacity: .35; } }
 
 /* Trenó, estrela cadente, confete */
-.treno { position: fixed; top: 72px; left: 0; width: 300px; height: 55px; z-index: 3; pointer-events: none; transform: translate(-360px, 0); }
+.treno { position: fixed; top: 72px; left: 0; width: 300px; height: 55px; z-index: 40; pointer-events: none; transform: translate(-360px, 0); }
 @media (max-width: 600px) { .treno { width: 210px; height: 38px; } }
 .nariz { filter: drop-shadow(0 0 3px #ff3b30); }
-.cadente { position: fixed; z-index: 0; width: 130px; height: 2px; border-radius: 2px; pointer-events: none; opacity: 0; background: linear-gradient(90deg, transparent, var(--cad)); }
+.cadente { position: fixed; z-index: 40; width: 130px; height: 2px; border-radius: 2px; pointer-events: none; opacity: 0; background: linear-gradient(90deg, transparent, var(--cad)); }
 .cadente::after { content: ""; position: absolute; right: -2px; top: -2px; width: 6px; height: 6px; border-radius: 50%; background: var(--cad); box-shadow: 0 0 10px 3px var(--cad); }
 .confete { position: fixed; inset: 0; z-index: 50; pointer-events: none; overflow: hidden; }
 .confete i { position: absolute; top: 0; }
@@ -249,9 +249,14 @@ h1 { display: flex; align-items: center; gap: 14px; }
 body { padding-bottom: 14px; }
 .trilho { position: fixed; left: 0; right: 0; bottom: 0; height: 9px; z-index: 0; pointer-events: none; background-color: var(--bg); border-top: 2px solid var(--muted); opacity: .8;
   background-image: repeating-linear-gradient(90deg, color-mix(in srgb, var(--muted) 60%, transparent) 0 3px, transparent 3px 14px); }
-.trem { position: fixed; left: 0; bottom: 6px; width: 392px; height: 70px; z-index: 0; pointer-events: none; transform: translateX(-420px); }
+.trem { position: fixed; left: 0; bottom: 6px; width: 392px; height: 70px; z-index: 40; pointer-events: none; transform: translateX(-420px); }
 @media (max-width: 600px) { .trem { width: 300px; height: 54px; } }
-.boneco { position: absolute; right: 8%; bottom: 0; width: 76px; height: 104px; z-index: 1; }
+.trilho.on { z-index: 40; }
+.boneco { position: absolute; right: 18px; bottom: -6px; width: 76px; height: 104px; z-index: 1; }
+/* Pisca-pisca de ponta a ponta da tela */
+body { overflow-x: clip; }
+.pisca, .boneco-cena { width: 100vw; margin-left: calc(50% - 50vw); box-sizing: border-box; }
+.musica .m-on { display: none; } .musica.tocando .m-on { display: inline; } .musica.tocando .m-off { display: none; }
 .braco { transform-box: view-box; transform-origin: 53px 42px; }
 .fumaca { transform-box: fill-box; transform-origin: center; opacity: 0; }
 
@@ -283,6 +288,7 @@ body { padding-bottom: 14px; }
     <div class="topo">
       <p class="eyebrow">Natal na casa nova</p>
       <div class="botoes">
+        <button class="btn-ghost tema musica" id="musica" type="button"><span class="m-on">🔊 Silenciar música</span><span class="m-off">🔇 Tocar música</span></button>
         <button class="btn-ghost tema" id="ocultar" type="button"></button>
         <button class="btn-ghost tema" id="tema" type="button" aria-label="Alternar modo claro/escuro"></button>
       </div>
@@ -398,7 +404,6 @@ body { padding-bottom: 14px; }
   <footer><button class="btn-link" id="sair" hidden>Sair deste aparelho</button></footer>
 
   <div class="rodape" aria-hidden="true">
-    <div class="pisca" id="pisca-baixo"></div>
     <div class="boneco-cena">
       <svg class="boneco" viewBox="0 -10 80 110">
         <ellipse cx="40" cy="97" rx="26" ry="3" fill="#000" opacity=".15"/>
@@ -416,6 +421,7 @@ body { padding-bottom: 14px; }
         <rect x="29" y="29" width="22" height="5" rx="2" fill="var(--red)"/><rect x="44" y="31" width="5" height="13" rx="1.5" fill="var(--red)"/>
       </svg>
     </div>
+    <div class="pisca" id="pisca-baixo"></div>
   </div>
 </main>
 
@@ -1093,6 +1099,11 @@ body { padding-bottom: 14px; }
   document.addEventListener("submit", (e) => { if (e.target.dataset && e.target.dataset.form === "buy") confete(); });
   document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest('[data-act="free"]')) confete(); });
 
+  // 24 e 25 de dezembro: chuva de confete ao abrir e a cada 45 s
+  const festa = () => { const d = new Date(); return d.getMonth() === 11 && (d.getDate() === 24 || d.getDate() === 25); };
+  if (festa()) confete();
+  setInterval(() => { if (festa() && !document.hidden) confete(); }, 45000);
+
   if (calmo) { $("trem").style.transform = "translateX(16px)"; return; }
 
   // Cada um tem o seu relógio, com intervalo sorteado (aba escondida pula a vez)
@@ -1133,10 +1144,118 @@ body { padding-bottom: 14px; }
   // Trem: aos 22 s, depois a cada 60 a 110 s, a uns 110 px/s
   function trem() {
     const W = innerWidth;
+    const via = document.querySelector(".trilho");
+    via.classList.add("on");
     $("trem").animate([{ transform: "translateX(-420px)" }, { transform: `translateX(${W + 20}px)` }],
-      { duration: ((W + 440) / 110) * 1000, easing: "linear" });
+      { duration: ((W + 440) / 110) * 1000, easing: "linear" }).finished.then(() => via.classList.remove("on"));
   }
   agenda(trem, 22000, 60000, 110000);
+})();
+</script>
+<script>
+// Musiquinha de Natal em "caixinha de música", gerada no próprio navegador (melodias em domínio público, sem arquivo de áudio).
+// O navegador só libera som depois do primeiro clique/tecla na página; o botão do topo silencia e a escolha fica guardada no aparelho.
+(() => {
+const VOLUME = 0.11;
+// n: melodia em [nota, tempos]; c: acorde por compasso ("D-G" = metade de cada); t: tempos por compasso; bpm: andamento.
+const M = (s) => s.trim().split(/\s+/).filter((x) => x !== '|').map((x) => { const [n, d] = x.split(':'); return [n, +(d || 1)]; });
+const C = (s) => s.trim().split(/\s+/);
+const jingleA = 'B4 B4 B4:2 | B4 B4 B4:2 | B4 D5 G4:1.5 A4:.5 | B4:4 | C5 C5 C5:1.5 C5:.5 | C5 B4 B4 B4:.5 B4:.5 | ';
+const deckA = 'D5:1.5 C5:.5 B4 A4 | G4 A4 B4 G4 | A4:.5 B4:.5 C5:.5 A4:.5 B4:1.5 A4:.5 | G4 F#4 G4:2 | ';
+const MUSICAS = [
+  {nome: 'Jingle Bells', t: 4, bpm: 116,
+    n: M(jingleA + 'B4 A4 A4 B4 | A4:2 D5:2 | ' + jingleA + 'D5 D5 C5 A4 | G4:4'),
+    c: C('G G G G C G A D G G G G C G D G')},
+  {nome: 'Noite Feliz', t: 3, bpm: 84,
+    n: M('G4:1.5 A4:.5 G4 | E4:3 | G4:1.5 A4:.5 G4 | E4:3 | D5:2 D5 | B4:3 | C5:2 C5 | G4:3 | A4:2 A4 | C5:1.5 B4:.5 A4 | G4:1.5 A4:.5 G4 | E4:3 | A4:2 A4 | C5:1.5 B4:.5 A4 | G4:1.5 A4:.5 G4 | E4:3 | D5:2 D5 | F5:1.5 D5:.5 B4 | C5:3 | E5:3 | C5:1.5 G4:.5 E4 | G4:1.5 F4:.5 D4 | C4:6'),
+    c: C('C C C C G G C C F F C C F F C C G G C C C G C C')},
+  {nome: 'We Wish You a Merry Christmas', t: 3, bpm: 122,
+    n: M('-:2 D4 | G4 G4:.5 A4:.5 G4:.5 F#4:.5 | E4 E4 E4 | A4 A4:.5 B4:.5 A4:.5 G4:.5 | F#4 D4 D4 | B4 B4:.5 C5:.5 B4:.5 A4:.5 | G4 E4 D4:.5 D4:.5 | E4 A4 F#4 | G4:2 D4 | G4 G4 G4 | F#4:2 F#4 | G4 F#4 E4 | D4:2 A4 | B4 A4 G4 | D5 D4 D4:.5 D4:.5 | E4 A4 F#4 | G4:3'),
+    c: C('- G C A D B Em D G G D A D G D D G')},
+  {nome: 'Deck the Halls', t: 4, bpm: 112,
+    n: M(deckA + deckA + 'A4:1.5 B4:.5 C5 A4 | B4:1.5 C5:.5 D5 A4 | B4:.5 C#5:.5 D5 E5:.5 F#5:.5 G5 | F#5 E5 D5:2 | D5:1.5 C5:.5 B4 A4 | G4 A4 B4 G4 | E5:.5 E5:.5 E5:.5 E5:.5 D5:1.5 C5:.5 | B4 A4 G4:2'),
+    c: C('G G D D-G G G D D-G D G G A-D G G C-G D-G')}
+];
+const ACORDES = {C: ['C3', 'E4', 'G4'], F: ['F3', 'C4', 'A4'], G: ['G3', 'B3', 'D4'], D: ['D3', 'A3', 'F#4'], A: ['A3', 'C#4', 'E4'], B: ['B3', 'D#4', 'F#4'], Em: ['E3', 'B3', 'G4']};
+const SEMI = {C: 0, 'C#': 1, D: 2, 'D#': 3, E: 4, F: 5, 'F#': 6, G: 7, 'G#': 8, A: 9, 'A#': 10, B: 11};
+const hz = (n) => 440 * Math.pow(2, (SEMI[n.slice(0, -1)] + 12 * (+n.slice(-1) + 1) - 69) / 12);
+
+// Cada música vira uma lista de eventos em segundos: {q: quando, f: frequência, v: força, d: duração do som}.
+const eventos = (m) => {
+  const seg = 60 / m.bpm; const ev = []; let b = 0;
+  for (const [n, d] of m.n) { if (n !== '-') ev.push({q: b * seg, f: hz(n) * 2, v: .5, d: 1.7}); b += d; }
+  m.c.forEach((c, i) => {
+    if (c === '-') return;
+    const ps = c.split('-'); const tam = m.t / ps.length;
+    ps.forEach((p, k) => {
+      const [g, x, y] = ACORDES[p];
+      for (let j = 0; j < tam; j++) {
+        const q = (i * m.t + k * tam + j) * seg;
+        if (j === 0) ev.push({q, f: hz(g), v: .26, d: 2.2}); else ev.push({q, f: hz(x), v: .09, d: 1.1}, {q, f: hz(y), v: .09, d: 1.1});
+      }
+    });
+  });
+  return {ev: ev.sort((a, z) => a.q - z.q), dur: b * seg, beats: b};
+};
+
+// Som de caixinha: senoide + dois harmônicos que somem rápido, com um eco leve.
+const monta = (ctx) => {
+  const saida = ctx.createGain(); saida.gain.value = VOLUME; saida.connect(ctx.destination);
+  const eco = ctx.createDelay(1); eco.delayTime.value = .27;
+  const volta = ctx.createGain(); volta.gain.value = .28;
+  const nivel = ctx.createGain(); nivel.gain.value = .3;
+  eco.connect(volta); volta.connect(eco); eco.connect(nivel); nivel.connect(saida);
+  const toca = (quando, e) => {
+    for (const [mult, forca, dur] of [[1, 1, 1], [2, .22, .55], [4, .1, .22]]) {
+      const o = ctx.createOscillator(); const g = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = e.f * mult;
+      g.gain.setValueAtTime(0, quando);
+      g.gain.linearRampToValueAtTime(e.v * forca, quando + .006);
+      g.gain.exponentialRampToValueAtTime(.0005, quando + e.d * dur);
+      o.connect(g); g.connect(saida); g.connect(eco);
+      o.start(quando); o.stop(quando + e.d * dur + .02);
+    }
+  };
+  return {saida, toca};
+};
+
+let ctx = null, som = null, timer = null, im = 0, ie = 0, base = 0, atual = null, acabou = false;
+let mudo = false;
+try { mudo = localStorage.getItem('apto-musica') === 'nao'; } catch (e) {}
+const botoes = () => document.querySelectorAll('.musica');
+const tocando = () => !!ctx && ctx.state === 'running' && !mudo;
+const pinta = () => { for (const b of botoes()) b.classList.toggle('tocando', tocando()); };
+// Agenda só o próximo meio segundo de notas; o relógio do áudio para junto quando a música é silenciada.
+const agenda = () => {
+  if (!tocando()) return;
+  while (true) {
+    if (!atual) { atual = eventos(MUSICAS[im]); ie = 0; }
+    if (ie >= atual.ev.length) { base += atual.dur + 2.2; im = (im + 1) % MUSICAS.length; atual = null; if (base > ctx.currentTime + .5) break; continue; }
+    const q = base + atual.ev[ie].q;
+    if (q > ctx.currentTime + .5) break;
+    som.toca(Math.max(q, ctx.currentTime), atual.ev[ie]); ie++;
+  }
+};
+const liga = () => {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC || acabou || mudo || document.hidden) return;
+  if (!ctx) { ctx = new AC(); som = monta(ctx); base = ctx.currentTime + .25; ctx.onstatechange = () => { pinta(); agenda(); }; timer = setInterval(agenda, 150); }
+  if (ctx.state !== 'running') ctx.resume().catch(() => {});
+  pinta();
+};
+const desliga = () => { if (ctx && ctx.state === 'running') ctx.suspend().catch(() => {}); pinta(); };
+
+for (const b of botoes()) b.addEventListener('click', () => {
+  mudo = tocando();
+  try { if (mudo) localStorage.setItem('apto-musica', 'nao'); else localStorage.removeItem('apto-musica'); } catch (e) {}
+  if (mudo) desliga(); else liga();
+});
+// Primeiro clique ou tecla em qualquer lugar do painel começa a música (o clique no botão é tratado acima).
+const gesto = (e) => { if (tocando() || (e.target && e.target.closest && e.target.closest('.musica'))) return; liga(); };
+const visivel = () => { if (document.hidden) desliga(); else if (ctx) liga(); };
+document.addEventListener('click', gesto); document.addEventListener('keydown', gesto); document.addEventListener('visibilitychange', visivel);
+liga();
+pinta();
 })();
 </script>
 </body>
