@@ -156,6 +156,7 @@ h2::before { content: ""; width: 10px; height: 10px; border-radius: 50%; backgro
 .dia.passado h3 { opacity: .6; }
 .dia.hoje h3 { color: var(--accent); }
 .dia.hoje ul { box-shadow: 0 0 0 2px var(--accent); border-radius: 8px; }
+.escolher-dia { padding: 4px 8px; font-size: 13px; width: auto; }
 .dia li.empty { padding: 6px 14px; font-size: 13px; }
 
 /* ---------- Ocultar marcados ---------- */
@@ -636,7 +637,9 @@ body { padding-bottom: 14px; }
     const p = pend ? tier(idx, n) : 0;
     const canDrag = pend && n > 1;
     if (pend) left += `<span class="rank p${p}${canDrag ? " handle" : ""}" title="Prioridade ${idx + 1} de ${n}${canDrag ? " · arraste para reordenar" : ""}">${idx + 1}</span>`;
-    acts = `<div class="acts">${isCompra && pend ? `<button class="btn-ghost" data-act="buy" data-id="${id}">Comprei</button>` : ""}<button class="btn-link" data-act="edit" data-id="${id}">Editar</button></div>`;
+    const escolherDia = it.tipo === "rotina" && pend && !diaDe(it)
+      ? `<select class="escolher-dia" data-act="dia" data-id="${id}" aria-label="Escolher dia"><option value="" selected>Escolher dia…</option>${[1, 2, 3, 4, 5, 6, 7].map((k) => `<option value="${k}">${nomeDia(k)}, ${dataDoDia(k).getDate()}</option>`).join("")}</select>` : "";
+    acts = `<div class="acts">${escolherDia}${isCompra && pend ? `<button class="btn-ghost" data-act="buy" data-id="${id}">Comprei</button>` : ""}<button class="btn-link" data-act="edit" data-id="${id}">Editar</button></div>`;
     return `<li class="item s-${esc(it.status)}${p ? " p" + p : ""}${canDrag ? " drag" : ""}" data-id="${id}">${left}<div class="body"><span class="nome">${esc(it.nome)}</span>${it.obs ? `<span class="obs">${esc(it.obs)}</span>` : ""}${right}</div>${acts}</li>`;
   }
 
@@ -802,7 +805,10 @@ body { padding-bottom: 14px; }
     }
   });
   document.addEventListener("change", (e) => {
-    const c = e.target; if (c.dataset.act !== "toggle") return;
+    const c = e.target;
+    // "Sem dia" → escolhe um dia direto na lista
+    if (c.dataset.act === "dia") { const k = Number(c.value); if (k) patch(c.dataset.id, { valor: valorRotina(k, false) }); return; }
+    if (c.dataset.act !== "toggle") return;
     const id = c.dataset.id, feito = c.checked, tipo = find(id).tipo;
     const campos = { status: feito ? FEITO[tipo] : "pendente" };
     if (!feito) campos.ordem = proximaOrdem(tipo, "pendente");
