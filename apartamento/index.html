@@ -1071,6 +1071,7 @@ body { overflow-x: clip; }
   }
   const varais = () => { document.documentElement.style.setProperty("--sb", (innerWidth - document.documentElement.clientWidth) + "px"); pisca($("pisca-topo")); pisca($("pisca-baixo")); };
   varais();
+  new ResizeObserver(() => varais()).observe(document.body); // barra de rolagem aparece quando a lista carrega
   let t; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(varais, 200); });
 
   // Chuva de confete dourado ao marcar um item
