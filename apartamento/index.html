@@ -161,9 +161,15 @@ h2::before { content: ""; width: 10px; height: 10px; border-radius: 50%; backgro
 .escolher-dia { padding: 4px 8px; font-size: 13px; width: auto; }
 .dia li.empty { padding: 6px 14px; font-size: 13px; }
 
-/* ---------- Ocultar marcados ---------- */
+/* ---------- Marcados recolhidos (clique para abrir) ---------- */
 .botoes { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
-.ocultar .feitos { display: none; }
+.feitos summary { list-style: none; cursor: pointer; user-select: none; }
+.feitos summary::-webkit-details-marker { display: none; }
+.feitos summary h3::before { content: "▸"; display: inline-block; transition: transform .15s; }
+.feitos[open] summary h3::before { transform: rotate(90deg); }
+.feitos summary:hover h3 { color: var(--ink); }
+/* Checklist do dia: desmarca sozinho quando vira o dia (guardado neste aparelho) */
+.diario li.item.ok .nome { text-decoration: line-through; color: var(--muted); }
 
 /* ---------- Colunas e celular (lista de rua mais fácil) ---------- */
 .cols { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
@@ -289,7 +295,6 @@ body { overflow-x: clip; }
       <p class="eyebrow">Natal na casa nova</p>
       <div class="botoes">
         <button class="btn-ghost tema musica" id="musica" type="button"><span class="m-on">🔊 Silenciar música</span><span class="m-off">🔇 Tocar música</span></button>
-        <button class="btn-ghost tema" id="ocultar" type="button"></button>
         <button class="btn-ghost tema" id="tema" type="button" aria-label="Alternar modo claro/escuro"></button>
       </div>
     </div>
@@ -359,7 +364,7 @@ body { overflow-x: clip; }
         <button class="btn" type="submit">Adicionar</button>
       </form>
       <div class="dias" id="r-dias"></div>
-      <div class="group feitos"><h3>Feitas esta semana <span class="count" id="n-r-feito"></span></h3><ul id="l-r-feito"></ul></div>
+      <details class="group feitos"><summary><h3>Feitas esta semana <span class="count" id="n-r-feito"></span></h3></summary><ul id="l-r-feito"></ul></details>
     </section>
 
     <section class="col">
@@ -368,8 +373,9 @@ body { overflow-x: clip; }
         <input type="text" id="m-nome" placeholder="Ex.: detergente" required aria-label="Item do dia a dia">
         <button class="btn" type="submit">Adicionar</button>
       </form>
+      <div class="group diario"><h3>Checklist do dia <span class="count" id="n-diario"></span></h3><ul id="l-diario"></ul></div>
       <div class="group"><h3>A comprar <span class="count" id="n-m-pendente"></span></h3><ul id="l-m-pendente"></ul></div>
-      <div class="group feitos"><h3>Comprados <span class="count" id="n-m-comprado"></span></h3><ul id="l-m-comprado"></ul></div>
+      <details class="group feitos"><summary><h3>Comprados <span class="count" id="n-m-comprado"></span></h3></summary><ul id="l-m-comprado"></ul></details>
     </section>
 
     <section class="col">
@@ -379,8 +385,8 @@ body { overflow-x: clip; }
         <button class="btn" type="submit">Adicionar</button>
       </form>
       <div class="group"><h3>Pendentes <span class="count" id="n-c-pendente"></span></h3><ul id="l-c-pendente"></ul></div>
-      <div class="group feitos"><h3>Comprados <span class="count" id="n-c-comprado"></span></h3><ul id="l-c-comprado"></ul></div>
-      <div class="group feitos"><h3>Sem custo <span class="count" id="n-c-sem_custo"></span></h3><ul id="l-c-sem_custo"></ul></div>
+      <details class="group feitos"><summary><h3>Comprados <span class="count" id="n-c-comprado"></span></h3></summary><ul id="l-c-comprado"></ul></details>
+      <details class="group feitos"><summary><h3>Sem custo <span class="count" id="n-c-sem_custo"></span></h3></summary><ul id="l-c-sem_custo"></ul></details>
     </section>
 
     <section class="col">
@@ -390,7 +396,7 @@ body { overflow-x: clip; }
         <button class="btn" type="submit">Adicionar</button>
       </form>
       <div class="group"><h3>A fazer <span class="count" id="n-t-pendente"></span></h3><ul id="l-t-pendente"></ul></div>
-      <div class="group feitos"><h3>Feitas <span class="count" id="n-t-feito"></span></h3><ul id="l-t-feito"></ul></div>
+      <details class="group feitos"><summary><h3>Feitas <span class="count" id="n-t-feito"></span></h3></summary><ul id="l-t-feito"></ul></details>
     </section>
   </div>
 
@@ -731,20 +737,29 @@ body { overflow-x: clip; }
   });
   mostrarTema();
 
-  // ---------- Ocultar itens marcados (padrão: ocultos; lembrado neste aparelho) ----------
-  let ocultar = true;
-  try { ocultar = localStorage.getItem("apto-ocultar") !== "0"; } catch (_) {}
-  function mostrarOcultar() {
-    $("app").classList.toggle("ocultar", ocultar);
-    $("ocultar").textContent = ocultar ? "Mostrar marcados" : "Ocultar marcados";
-    $("ocultar").setAttribute("aria-pressed", String(ocultar));
+  // ---------- Checklist do dia: tudo volta a ficar desmarcado quando vira o dia (guardado neste aparelho) ----------
+  const DIARIO = ["Remédios 1", "Hidratante", "Infravermelho", "Remédios 2"];
+  const diaChave = () => { const d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); };
+  function lerDiario() {
+    try { const o = JSON.parse(localStorage.getItem("apto-diario") || "{}"); if (o.dia === diaChave()) return o.feitos || []; } catch (_) {}
+    return [];
   }
-  $("ocultar").addEventListener("click", () => {
-    ocultar = !ocultar;
-    try { localStorage.setItem("apto-ocultar", ocultar ? "1" : "0"); } catch (_) {}
-    mostrarOcultar();
+  function renderDiario() {
+    const feitos = lerDiario();
+    $("l-diario").innerHTML = DIARIO.map((nome, i) => `<li class="item${feitos.includes(nome) ? " ok" : ""}"><input type="checkbox" data-act="diario" data-i="${i}"${feitos.includes(nome) ? " checked" : ""} aria-label="Marcar ${esc(nome)}"><div class="body"><span class="nome">${esc(nome)}</span></div></li>`).join("");
+    $("n-diario").textContent = feitos.length + "/" + DIARIO.length;
+  }
+  document.addEventListener("change", (e) => {
+    const c = e.target; if (c.dataset.act !== "diario") return;
+    const nome = DIARIO[+c.dataset.i], feitos = lerDiario().filter((x) => x !== nome);
+    if (c.checked) feitos.push(nome);
+    try { localStorage.setItem("apto-diario", JSON.stringify({ dia: diaChave(), feitos })); } catch (_) {}
+    renderDiario();
   });
-  mostrarOcultar();
+  renderDiario();
+  let diaAtual = diaChave();
+  setInterval(() => { if (diaChave() !== diaAtual) { diaAtual = diaChave(); renderDiario(); } }, 60000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) renderDiario(); });
 
   // ---------- Eventos ----------
   $("f-login").addEventListener("submit", (e) => {
