@@ -6,8 +6,6 @@
 <meta name="robots" content="noindex">
 <title>Apartamento</title>
 <script>
-  // Aplica o tema salvo antes de desenhar a página, para não piscar claro
-  try { const t = localStorage.getItem("apto-tema"); if (t) document.documentElement.dataset.theme = t; } catch (_) {}
   // Tema da decoração: Natal de 1 a 30/12; Ano Novo a partir de 31/12. Para ver antes: ?tema=anonovo (ou ?tema=natal)
   function ehAnoNovo() {
     const v = new URLSearchParams(location.search).get("tema");
@@ -16,6 +14,20 @@
     return d.getMonth() !== 11 || d.getDate() === 31;
   }
   document.documentElement.classList.toggle("anonovo", ehAnoNovo());
+  // Claro/escuro, aplicado antes de desenhar a página para não piscar. No Ano Novo é pela hora: claro das 6h às 18h,
+  // escuro das 18h às 6h; o botão troca na hora e vale até a próxima virada (6h ou 18h). No Natal vale a escolha salva.
+  function proximaVirada() { const d = new Date(), h = d.getHours(); d.setHours(h < 6 ? 6 : h < 18 ? 18 : 30, 0, 0, 0); return d.getTime(); }
+  function aplicarTema() {
+    const raiz = document.documentElement, h = new Date().getHours();
+    let t = null;
+    try {
+      if (raiz.classList.contains("anonovo")) { const o = JSON.parse(localStorage.getItem("apto-tema-anonovo") || "null"); if (o && o.ate === proximaVirada()) t = o.t; }
+      else t = localStorage.getItem("apto-tema");
+    } catch (_) {}
+    if (!t && raiz.classList.contains("anonovo")) t = h >= 18 || h < 6 ? "dark" : "light";
+    if (t && raiz.dataset.theme !== t) raiz.dataset.theme = t;
+  }
+  aplicarTema();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -298,19 +310,23 @@ body { overflow-x: clip; }
 .anonovo .so-anonovo { display: block; }
 .anonovo .so-natal, .anonovo .treno, .anonovo .trem, .anonovo .trilho, .anonovo .boneco-cena, .anonovo .sinos.canto { display: none; }
 :root.anonovo {
-  --bg: #f5f4ef; --surface: #fffefa; --ink: #1c2233; --muted: #626779; --line: #e0dfd8;
-  --accent: #2b4a8b; --accent-soft: #e3e9f6; --red: #8a6410; --gold: #c9971f; --pine: #223a70; --snow: rgb(201 151 31 / .32);
+  --bg: #f1f7ff; --surface: #ffffff; --ink: #1f2c52; --muted: #5a6787; --line: #d6e3f5;
+  --accent: #2563d9; --accent-soft: #e0ebff; --warn-soft: #fff0c2; --red: #2563d9; --gold: #ffb81c; --pine: #2563d9; --snow: rgb(255 184 28 / .5);
+  --cad: #ffb81c; --azul: #3d8bff; --rosa: #ff5c8a; --champ: #ffd451;
+  --l1: #ffb81c; --l2: #ff5c8a; --l3: #3d8bff; --l4: #1fc3a5;
 }
 :root.anonovo[data-theme="dark"] {
   --bg: #0b1020; --surface: #141b30; --ink: #f3efe4; --muted: #a5abc0; --line: #28314d;
-  --accent: #9db8f2; --accent-soft: #202c4e; --red: #ecc766; --gold: #ecc766; --pine: #35539a; --snow: rgb(236 199 102 / .4);
+  --accent: #9db8f2; --accent-soft: #202c4e; --warn-soft: #3a2f1a; --red: #ecc766; --gold: #ecc766; --pine: #35539a; --snow: rgb(236 199 102 / .4);
+  --cad: #fff; --azul: #6f93e0; --rosa: #d9698a; --champ: #f0c75e;
+  --l1: #e7b84c; --l2: #cfd6e4; --l3: #6f93e0; --l4: #fff1c1;
 }
-@media (prefers-color-scheme: dark) {
-  :root.anonovo:not([data-theme="light"]) {
-    --bg: #0b1020; --surface: #141b30; --ink: #f3efe4; --muted: #a5abc0; --line: #28314d;
-    --accent: #9db8f2; --accent-soft: #202c4e; --red: #ecc766; --gold: #ecc766; --pine: #35539a; --snow: rgb(236 199 102 / .4);
-  }
-}
+/* Claro: céu de dia no fundo e detalhes em amarelo vivo */
+:root.anonovo[data-theme="light"] body { background: linear-gradient(180deg, #dcecff 0, #f1f7ff 420px) no-repeat var(--bg); }
+.anonovo .contador div, .anonovo .stat.main { border-top-color: var(--gold); }
+.anonovo .col:nth-child(odd) h2::before { background: var(--gold); box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 28%, transparent); }
+:root.anonovo[data-theme="light"] .feliz { color: #d42a5f; }
+:root.anonovo[data-theme="light"] .pisca i { opacity: .55; }
 .anonovo body::before { animation-direction: reverse; } /* brilhos dourados subindo, no lugar da neve */
 .fogos-t { width: 1.5em; height: 1.3em; flex: none; overflow: visible; }
 .show { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 40; pointer-events: none; }
@@ -361,8 +377,8 @@ body { overflow-x: clip; }
           <circle cx="35" cy="55" r="3.4" fill="#8f1d17"/>
         </svg><svg class="fogos-t so-anonovo" aria-hidden="true" viewBox="0 0 78 68">
           <g transform="translate(28 36)"><g class="estouro" style="--d:0s;transform-origin:0 0"><path d="M10.0 0.0 L25.0 0.0 M9.0 4.3 L16.2 7.8 M6.2 7.8 L15.6 19.5 M2.2 9.7 L4.0 17.5 M-2.2 9.7 L-5.6 24.4 M-6.2 7.8 L-11.2 14.1 M-9.0 4.3 L-22.5 10.8 M-10.0 0.0 L-18.0 0.0 M-9.0 -4.3 L-22.5 -10.8 M-6.2 -7.8 L-11.2 -14.1 M-2.2 -9.7 L-5.6 -24.4 M2.2 -9.7 L4.0 -17.5 M6.2 -7.8 L15.6 -19.5 M9.0 -4.3 L16.2 -7.8" stroke="var(--gold)" stroke-width="2.6" stroke-linecap="round" fill="none"/><circle r="2" fill="var(--gold)"/></g></g>
-          <g transform="translate(61 19)"><g class="estouro" style="--d:-1s;transform-origin:0 0"><path d="M6.4 0.0 L16.0 0.0 M5.5 3.2 L10.0 5.8 M3.2 5.5 L8.0 13.9 M0.0 6.4 L0.0 11.5 M-3.2 5.5 L-8.0 13.9 M-5.5 3.2 L-10.0 5.8 M-6.4 0.0 L-16.0 0.0 M-5.5 -3.2 L-10.0 -5.8 M-3.2 -5.5 L-8.0 -13.9 M-0.0 -6.4 L-0.0 -11.5 M3.2 -5.5 L8.0 -13.9 M5.5 -3.2 L10.0 -5.8" stroke="#6f93e0" stroke-width="2.6" stroke-linecap="round" fill="none"/><circle r="2" fill="#6f93e0"/></g></g>
-          <g transform="translate(60 53)"><g class="estouro" style="--d:-2s;transform-origin:0 0"><path d="M4.8 0.0 L12.0 0.0 M3.9 2.8 L7.0 5.1 M1.5 4.6 L3.7 11.4 M-1.5 4.6 L-2.7 8.2 M-3.9 2.8 L-9.7 7.1 M-4.8 0.0 L-8.6 0.0 M-3.9 -2.8 L-9.7 -7.1 M-1.5 -4.6 L-2.7 -8.2 M1.5 -4.6 L3.7 -11.4 M3.9 -2.8 L7.0 -5.1" stroke="#d9698a" stroke-width="2.6" stroke-linecap="round" fill="none"/><circle r="2" fill="#d9698a"/></g></g>
+          <g transform="translate(61 19)"><g class="estouro" style="--d:-1s;transform-origin:0 0"><path d="M6.4 0.0 L16.0 0.0 M5.5 3.2 L10.0 5.8 M3.2 5.5 L8.0 13.9 M0.0 6.4 L0.0 11.5 M-3.2 5.5 L-8.0 13.9 M-5.5 3.2 L-10.0 5.8 M-6.4 0.0 L-16.0 0.0 M-5.5 -3.2 L-10.0 -5.8 M-3.2 -5.5 L-8.0 -13.9 M-0.0 -6.4 L-0.0 -11.5 M3.2 -5.5 L8.0 -13.9 M5.5 -3.2 L10.0 -5.8" stroke="var(--azul)" stroke-width="2.6" stroke-linecap="round" fill="none"/><circle r="2" fill="var(--azul)"/></g></g>
+          <g transform="translate(60 53)"><g class="estouro" style="--d:-2s;transform-origin:0 0"><path d="M4.8 0.0 L12.0 0.0 M3.9 2.8 L7.0 5.1 M1.5 4.6 L3.7 11.4 M-1.5 4.6 L-2.7 8.2 M-3.9 2.8 L-9.7 7.1 M-4.8 0.0 L-8.6 0.0 M-3.9 -2.8 L-9.7 -7.1 M-1.5 -4.6 L-2.7 -8.2 M1.5 -4.6 L3.7 -11.4 M3.9 -2.8 L7.0 -5.1" stroke="var(--rosa)" stroke-width="2.6" stroke-linecap="round" fill="none"/><circle r="2" fill="var(--rosa)"/></g></g>
         </svg></h1>
         <div class="contagem" id="contagem">
           <div class="contador" id="contador">
@@ -392,12 +408,12 @@ body { overflow-x: clip; }
           <g id="estouros"></g>
           <text id="ano-a" x="40" y="126"></text><text id="ano-b" x="180" y="126"></text>
           <g transform="translate(100.5 58) rotate(14) scale(-1 1)"><g class="taca">
-            <path d="M-8.3 10 L-7 30 Q-6 42 0 44 Q6 42 7 30 L8.3 10 Z" fill="#f0c75e"/>
+            <path d="M-8.3 10 L-7 30 Q-6 42 0 44 Q6 42 7 30 L8.3 10 Z" fill="var(--champ)"/>
             <circle class="bolha" cx="-3" cy="36" r="1.3" fill="#fff"/><circle class="bolha" cx="2" cy="38" r="1.1" fill="#fff" style="--d:-.6s"/><circle class="bolha" cx="4" cy="33" r="1.3" fill="#fff" style="--d:-1.2s"/>
             <path d="M-9 0 L-7 30 Q-6 42 0 44 Q6 42 7 30 L9 0 Z M0 44 V68 M-10 69 H10" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
           </g></g>
           <g transform="translate(119.5 58) rotate(-14)"><g class="taca">
-            <path d="M-8.3 10 L-7 30 Q-6 42 0 44 Q6 42 7 30 L8.3 10 Z" fill="#f0c75e"/>
+            <path d="M-8.3 10 L-7 30 Q-6 42 0 44 Q6 42 7 30 L8.3 10 Z" fill="var(--champ)"/>
             <circle class="bolha" cx="-3" cy="36" r="1.3" fill="#fff"/><circle class="bolha" cx="2" cy="38" r="1.1" fill="#fff" style="--d:-.6s"/><circle class="bolha" cx="4" cy="33" r="1.3" fill="#fff" style="--d:-1.2s"/>
             <path d="M-9 0 L-7 30 Q-6 42 0 44 Q6 42 7 30 L9 0 Z M0 44 V68 M-10 69 H10" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
           </g></g>
@@ -793,10 +809,17 @@ body { overflow-x: clip; }
   $("tema").addEventListener("click", () => {
     const novo = temaAtual() === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = novo;
-    try { localStorage.setItem("apto-tema", novo); } catch (_) {}
+    try {
+      if (document.documentElement.classList.contains("anonovo")) localStorage.setItem("apto-tema-anonovo", JSON.stringify({ t: novo, ate: proximaVirada() }));
+      else localStorage.setItem("apto-tema", novo);
+    } catch (_) {}
     mostrarTema();
   });
   mostrarTema();
+  // Página aberta às 18h (ou às 6h): troca sozinha
+  const conferirTema = () => { if (document.documentElement.classList.contains("anonovo")) { aplicarTema(); mostrarTema(); } };
+  setInterval(conferirTema, 20000);
+  document.addEventListener("visibilitychange", conferirTema);
 
   // ---------- Checklist do dia: tudo volta a ficar desmarcado quando vira o dia (guardado neste aparelho) ----------
   const DIARIO = ["Remédios 1", "Hidratante", "Infravermelho", "Remédios 2"];
@@ -1040,7 +1063,7 @@ body { overflow-x: clip; }
   if (anoNovo) {
     $("cd-s").textContent = "para " + ano;
     $("ano-a").textContent = String(ano).slice(0, 2); $("ano-b").textContent = String(ano).slice(2);
-    $("estouros").innerHTML = [[38, 48, 26, "var(--gold)", 0], [182, 44, 28, "#6f93e0", -1], [110, 26, 20, "#d9698a", -2]].map(([x, y, raio, c, d]) =>
+    $("estouros").innerHTML = [[38, 48, 26, "var(--gold)", 0], [182, 44, 28, "var(--azul)", -1], [110, 26, 20, "var(--rosa)", -2]].map(([x, y, raio, c, d]) =>
       `<g transform="translate(${x} ${y})"><g class="estouro" style="--d:${d}s;transform-origin:0 0" stroke="${c}" stroke-width="2.4" stroke-linecap="round">${Array.from({ length: 12 }, (_, i) => {
         const a = (i * Math.PI) / 6, p = (k) => `${(Math.cos(a) * raio * k).toFixed(1)} ${(Math.sin(a) * raio * k).toFixed(1)}`;
         return `<path d="M${p(0.45)} L${p(i % 2 ? 0.8 : 1)}"/>`;
@@ -1162,7 +1185,7 @@ body { overflow-x: clip; }
   noite(); setInterval(noite, 60000);
 
   // Pisca-pisca: metade acende enquanto a outra apaga, alternando
-  const LAMP = anoNovo ? ["#e7b84c", "#cfd6e4", "#6f93e0", "#fff1c1"] : ["#d2414b", "#e7b84c", "#6fa8dc", "#86c9a0", "#b48ae0", "#f7f0e1", "#ff8fb1", "#f08a2c"];
+  const LAMP = anoNovo ? ["var(--l1)", "var(--l2)", "var(--l3)", "var(--l4)"] : ["#d2414b", "#e7b84c", "#6fa8dc", "#86c9a0", "#b48ae0", "#f7f0e1", "#ff8fb1", "#f08a2c"];
   function pisca(el) {
     const n = Math.max(8, Math.floor(el.clientWidth / 28));
     if (el.childElementCount === n) return;
@@ -1174,6 +1197,8 @@ body { overflow-x: clip; }
   let t; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(varais, 200); });
 
   // Chuva de confete dourado ao marcar um item
+  const claroAN = () => anoNovo && document.documentElement.dataset.theme === "light";
+  const FESTA = ["#ffb81c", "#ff5c8a", "#3d8bff", "#ffd451", "#1fc3a5"]; // Ano Novo no claro
   const OURO = ["#f5d77a", "#e6bb60", "#c9971f", "#fff1c1", "#d4a83a"];
   function confete() {
     if (calmo) return;
@@ -1184,7 +1209,7 @@ body { overflow-x: clip; }
     let fim = 0;
     for (let i = 0; i < total; i++) {
       const p = document.createElement("i"), w = rand(5, 11);
-      p.style.cssText = `left:${rand(0, W)}px;width:${w}px;height:${Math.random() < 0.5 ? w * 0.45 : w}px;background:${OURO[i % 5]};border-radius:${Math.random() < 0.3 ? "50%" : "1px"}`;
+      p.style.cssText = `left:${rand(0, W)}px;width:${w}px;height:${Math.random() < 0.5 ? w * 0.45 : w}px;background:${(claroAN() ? FESTA : OURO)[i % 5]};border-radius:${Math.random() < 0.3 ? "50%" : "1px"}`;
       box.appendChild(p);
       const dur = rand(1800, 3400), del = rand(0, 600);
       fim = Math.max(fim, dur + del);
@@ -1203,7 +1228,7 @@ body { overflow-x: clip; }
   function fogos() {
     if (calmo || document.hidden) return;
     const x = rand(0.1, 0.9) * innerWidth, y = rand(0.1, 0.45) * innerHeight, raio = rand(70, 140);
-    const cor = ["#e7b84c", "#6f93e0", "#d9698a", "#b9c3d8"][Math.floor(rand(0, 4))];
+    const cor = (claroAN() ? FESTA : ["#e7b84c", "#6f93e0", "#d9698a", "#b9c3d8"])[Math.floor(rand(0, 4))];
     for (let i = 0; i < 40; i++) {
       const p = document.createElement("i"), a = (i / 40) * Math.PI * 2, r = raio * (i % 2 ? 1 : 0.6), dx = Math.cos(a) * r, dy = Math.sin(a) * r;
       p.className = "faisca";
@@ -1225,8 +1250,8 @@ body { overflow-x: clip; }
     const cv = document.createElement("canvas"), c = cv.getContext("2d"), W = innerWidth, H = innerHeight, dpr = Math.min(2, devicePixelRatio || 1);
     cv.className = "show"; cv.width = W * dpr; cv.height = H * dpr; c.scale(dpr, dpr);
     document.body.appendChild(cv);
-    const fundo = getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g), escuro = +fundo[0] < 128;
-    const CORES = escuro ? ["#ffd76a", "#86a8ff", "#ff7fa3", "#e6ecff", "#7fe0c3", "#c79bff"] : ["#c98f0a", "#3c63c4", "#d13f6b", "#7b86a6", "#1f9477", "#8450c9"];
+    const escuro = document.documentElement.dataset.theme === "dark";
+    const CORES = escuro ? ["#ffd76a", "#86a8ff", "#ff7fa3", "#e6ecff", "#7fe0c3", "#c79bff"] : ["#ffb000", "#2f7bff", "#ff4f7e", "#ff8a1f", "#12b996", "#9b5cff"];
     const G = 150, esc = Math.max(0.6, Math.min(1, W / 1000)); // gravidade (px/s²) e tamanho conforme a tela
     const foguetes = [], ps = [], depois = []; // depois: [quando, função], no relógio do show
     const tipos = ["esfera", "anel", "chorao", "dupla", "estalo", "esfera", "chorao"].sort(() => Math.random() - 0.5);
