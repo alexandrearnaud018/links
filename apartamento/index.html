@@ -296,7 +296,7 @@ body { overflow-x: clip; }
 /* ---------- Ano Novo (a partir de 31/12): azul-noite, dourado e prata ---------- */
 .so-anonovo { display: none; }
 .anonovo .so-anonovo { display: block; }
-.anonovo .so-natal, .anonovo .treno, .anonovo .trem, .anonovo .trilho, .anonovo .boneco-cena { display: none; }
+.anonovo .so-natal, .anonovo .treno, .anonovo .trem, .anonovo .trilho, .anonovo .boneco-cena, .anonovo .sinos.canto { display: none; }
 :root.anonovo {
   --bg: #f5f4ef; --surface: #fffefa; --ink: #1c2233; --muted: #626779; --line: #e0dfd8;
   --accent: #2b4a8b; --accent-soft: #e3e9f6; --red: #8a6410; --gold: #c9971f; --pine: #223a70; --snow: rgb(201 151 31 / .32);
@@ -312,7 +312,8 @@ body { overflow-x: clip; }
   }
 }
 .anonovo body::before { animation-direction: reverse; } /* brilhos dourados subindo, no lugar da neve */
-.relogio { width: 1.15em; height: 1.15em; flex: none; }
+.fogos-t { width: 1.5em; height: 1.3em; flex: none; overflow: visible; }
+.show { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 40; pointer-events: none; }
 .brinde { width: 264px; height: 175px; }
 @media (max-width: 600px) { .brinde { width: 200px; height: 133px; } }
 .brinde text { font: 700 44px var(--display); fill: var(--gold); text-anchor: middle; }
@@ -358,10 +359,10 @@ body { overflow-x: clip; }
           </g>
           <path d="M35 55 C25 46 19 57 27 61 Z M35 55 C45 46 51 57 43 61 Z M33 57 L27 73 L31 71 L33 75Z M37 57 L43 73 L39 71 L37 75Z" fill="var(--red)"/>
           <circle cx="35" cy="55" r="3.4" fill="#8f1d17"/>
-        </svg><svg class="relogio so-anonovo" aria-hidden="true" viewBox="0 0 60 60">
-          <circle cx="30" cy="30" r="26" fill="var(--surface)" stroke="var(--gold)" stroke-width="5"/>
-          <path d="M30 9 V13 M51 30 H47 M30 51 V47 M9 30 H13" stroke="var(--muted)" stroke-width="3" stroke-linecap="round"/>
-          <path d="M30 30 L26 18 M30 30 L25 12" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/><circle cx="30" cy="30" r="3" fill="var(--gold)"/>
+        </svg><svg class="fogos-t so-anonovo" aria-hidden="true" viewBox="0 0 78 68">
+          <g transform="translate(28 36)"><g class="estouro" style="--d:0s;transform-origin:0 0"><path d="M10.0 0.0 L25.0 0.0 M9.0 4.3 L16.2 7.8 M6.2 7.8 L15.6 19.5 M2.2 9.7 L4.0 17.5 M-2.2 9.7 L-5.6 24.4 M-6.2 7.8 L-11.2 14.1 M-9.0 4.3 L-22.5 10.8 M-10.0 0.0 L-18.0 0.0 M-9.0 -4.3 L-22.5 -10.8 M-6.2 -7.8 L-11.2 -14.1 M-2.2 -9.7 L-5.6 -24.4 M2.2 -9.7 L4.0 -17.5 M6.2 -7.8 L15.6 -19.5 M9.0 -4.3 L16.2 -7.8" stroke="var(--gold)" stroke-width="2.6" stroke-linecap="round" fill="none"/><circle r="2" fill="var(--gold)"/></g></g>
+          <g transform="translate(61 19)"><g class="estouro" style="--d:-1s;transform-origin:0 0"><path d="M6.4 0.0 L16.0 0.0 M5.5 3.2 L10.0 5.8 M3.2 5.5 L8.0 13.9 M0.0 6.4 L0.0 11.5 M-3.2 5.5 L-8.0 13.9 M-5.5 3.2 L-10.0 5.8 M-6.4 0.0 L-16.0 0.0 M-5.5 -3.2 L-10.0 -5.8 M-3.2 -5.5 L-8.0 -13.9 M-0.0 -6.4 L-0.0 -11.5 M3.2 -5.5 L8.0 -13.9 M5.5 -3.2 L10.0 -5.8" stroke="#6f93e0" stroke-width="2.6" stroke-linecap="round" fill="none"/><circle r="2" fill="#6f93e0"/></g></g>
+          <g transform="translate(60 53)"><g class="estouro" style="--d:-2s;transform-origin:0 0"><path d="M4.8 0.0 L12.0 0.0 M3.9 2.8 L7.0 5.1 M1.5 4.6 L3.7 11.4 M-1.5 4.6 L-2.7 8.2 M-3.9 2.8 L-9.7 7.1 M-4.8 0.0 L-8.6 0.0 M-3.9 -2.8 L-9.7 -7.1 M-1.5 -4.6 L-2.7 -8.2 M1.5 -4.6 L3.7 -11.4 M3.9 -2.8 L7.0 -5.1" stroke="#d9698a" stroke-width="2.6" stroke-linecap="round" fill="none"/><circle r="2" fill="#d9698a"/></g></g>
         </svg></h1>
         <div class="contagem" id="contagem">
           <div class="contador" id="contador">
@@ -1052,7 +1053,7 @@ body { overflow-x: clip; }
     if (ms <= 0 && anoNovo) {
       $("contador").outerHTML = `<p class="feliz">Feliz ${ano}! 🥂</p>`;
       $("cd-s").hidden = true;
-      if (virou) { confete(); for (let i = 0; i < 12; i++) setTimeout(fogos, i * 700); } // virada com a página aberta
+      if (virou) { confete(); show(); for (let i = 0; i < 12; i++) setTimeout(fogos, i * 700); } // virada com a página aberta
       return;
     }
     if (ms <= 0) {
@@ -1216,8 +1217,101 @@ body { overflow-x: clip; }
     }
   }
 
-  // 24, 25 e 31 de dezembro e 1º de janeiro: chuva de confete ao abrir e a cada 45 s
-  const festa = () => { const d = new Date(), k = (d.getMonth() + 1) * 100 + d.getDate(); return [1224, 1225, 1231, 101].includes(k); };
+  // Show de fogos: foguetes sobem de baixo da tela com rastro, explodem em formatos diferentes e o último escreve o ano
+  let emShow = false;
+  function show() {
+    if (calmo || emShow || document.hidden) return;
+    emShow = true;
+    const cv = document.createElement("canvas"), c = cv.getContext("2d"), W = innerWidth, H = innerHeight, dpr = Math.min(2, devicePixelRatio || 1);
+    cv.className = "show"; cv.width = W * dpr; cv.height = H * dpr; c.scale(dpr, dpr);
+    document.body.appendChild(cv);
+    const fundo = getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g), escuro = +fundo[0] < 128;
+    const CORES = escuro ? ["#ffd76a", "#86a8ff", "#ff7fa3", "#e6ecff", "#7fe0c3", "#c79bff"] : ["#c98f0a", "#3c63c4", "#d13f6b", "#7b86a6", "#1f9477", "#8450c9"];
+    const G = 150, esc = Math.max(0.6, Math.min(1, W / 1000)); // gravidade (px/s²) e tamanho conforme a tela
+    const foguetes = [], ps = [], depois = []; // depois: [quando, função], no relógio do show
+    const tipos = ["esfera", "anel", "chorao", "dupla", "estalo", "esfera", "chorao"].sort(() => Math.random() - 0.5);
+    tipos.forEach((tipo, i) => foguetes.push({ tipo, t0: i * 1.05 + rand(0, 0.35), x: W * rand(0.12, 0.88), topo: H * rand(0.14, 0.42), cor: CORES[i % CORES.length] }));
+    foguetes.push({ tipo: "ano", t0: 8.6, x: W / 2, topo: H * 0.36, cor: CORES[0] });
+    foguetes.forEach((f) => { f.sobe = rand(1.15, 1.45); f.torto = rand(-50, 50) * esc; f.fase = rand(0, 6); });
+    const solta = (x, y, vx, vy, vida, cor, o) => ps.push(Object.assign({ x, y, vx, vy, vida, cor, idade: 0, r: 2, g: 1, freio: 1.5, cauda: 0.09 }, o));
+    const roda = (n, fn) => { for (let i = 0; i < n; i++) fn((i / n) * Math.PI * 2, i); };
+
+    // Pontos do ano, lidos do texto desenhado num canvas escondido
+    function letras() {
+      const k = document.createElement("canvas"), q = k.getContext("2d"), tam = Math.min(190, W * 0.24);
+      k.width = Math.ceil(tam * 3); k.height = Math.ceil(tam * 1.2);
+      q.font = `700 ${tam}px "Bricolage Grotesque", sans-serif`; q.textAlign = "center"; q.textBaseline = "middle";
+      q.fillText(ano, k.width / 2, k.height / 2);
+      const px = q.getImageData(0, 0, k.width, k.height).data, passo = Math.max(4, Math.round(tam / 21)), out = [];
+      for (let y = 0; y < k.height; y += passo) for (let x = 0; x < k.width; x += passo) if (px[(y * k.width + x) * 4 + 3] > 128) out.push([x - k.width / 2, y - k.height / 2]);
+      return out;
+    }
+    function explode(f, x, y) {
+      const outra = CORES[Math.floor(rand(0, CORES.length))], v = rand(230, 300) * esc;
+      ps.push({ clarao: true, x, y, vida: 0.35, idade: 0, cor: f.cor, r: 60 * esc });
+      if (f.tipo === "ano") {
+        letras().forEach(([dx, dy]) => solta(x, y, 0, 0, rand(3, 3.8), Math.random() < 0.8 ? f.cor : CORES[3], { alvo: [x + dx, y + dy], r: 2.1, brilha: true }));
+        roda(60, (a) => solta(x, y, Math.cos(a) * v * 1.9, Math.sin(a) * v * 1.9, rand(1.2, 1.8), outra));
+      } else if (f.tipo === "anel") {
+        roda(46, (a) => solta(x, y, Math.cos(a) * v * 1.25, Math.sin(a) * v * 0.5, 1.7, f.cor));
+        roda(30, (a) => solta(x, y, Math.cos(a) * v * 0.5, Math.sin(a) * v * 0.5, 1.5, outra));
+      } else if (f.tipo === "chorao") {
+        roda(64, (a) => { const k = v * rand(0.35, 1.05); solta(x, y, Math.cos(a) * k, Math.sin(a) * k - 40, rand(2.2, 3), CORES[0], { g: 0.75, cauda: 0.28, r: 1.6, brilha: true }); });
+      } else {
+        roda(84, (a, i) => { const k = v * Math.sqrt(rand(0.12, 1.3)); solta(x, y, Math.cos(a) * k, Math.sin(a) * k, rand(1.3, 2), f.cor, { muda: i % 2 ? outra : null, estala: f.tipo === "estalo" && i % 3 === 0 }); });
+        if (f.tipo === "dupla") depois.push([t + 0.35, () => roda(46, (a) => solta(x, y, Math.cos(a) * v * 0.7, Math.sin(a) * v * 0.7, 1.5, outra, { brilha: true }))]);
+      }
+    }
+    let t = 0, antes = performance.now();
+    function quadro(agora) {
+      const dt = Math.min(0.04, Math.max(0, (agora - antes) / 1000)); antes = agora; t += dt;
+      c.clearRect(0, 0, W, H); c.lineCap = "round"; while (depois.length && t >= depois[0][0]) depois.shift()[1]();
+      for (const f of foguetes) {
+        if (f.fim || t < f.t0) continue;
+        const p = Math.min(1, (t - f.t0) / f.sobe), e = 1 - Math.pow(1 - p, 2.2);
+        const x = f.x + f.torto * (e - 1) + Math.sin(p * 14 + f.fase) * 2.5, y = H + 30 + (f.topo - H - 30) * e;
+        if (p >= 1) { f.fim = true; explode(f, x, y); continue; }
+        // Rastro contínuo, faíscas caindo e cabeça brilhante
+        const h = 90 * (1 - p) + 14, g = c.createLinearGradient(x, y, x, y + h);
+        g.addColorStop(0, f.cor); g.addColorStop(1, "transparent");
+        c.globalAlpha = 1; c.strokeStyle = g; c.lineWidth = 3;
+        c.beginPath(); c.moveTo(x, y); c.lineTo(x - f.torto * 0.06, y + h); c.stroke();
+        c.fillStyle = escuro ? "#fff" : f.cor; c.beginPath(); c.arc(x, y, 2.8, 0, 7); c.fill();
+        for (let i = 0; i < 2; i++) solta(x, y + 6, rand(-22, 22), rand(30, 100), rand(0.3, 0.75), CORES[0], { r: 1.2, cauda: 0.04 });
+      }
+      for (let i = ps.length - 1; i >= 0; i--) {
+        const p = ps[i]; p.idade += dt;
+        const q = p.idade / p.vida;
+        if (q >= 1) {
+          ps.splice(i, 1);
+          if (p.estala) roda(7, (a) => solta(p.x, p.y, Math.cos(a) * 70, Math.sin(a) * 70, rand(0.25, 0.5), CORES[3], { r: 1.2 }));
+          continue;
+        }
+        if (p.clarao) {
+          const g = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * (1 + q));
+          g.addColorStop(0, p.cor); g.addColorStop(1, "transparent");
+          c.globalAlpha = 0.55 * (1 - q); c.fillStyle = g; c.beginPath(); c.arc(p.x, p.y, p.r * (1 + q), 0, 7); c.fill();
+          continue;
+        }
+        if (p.alvo) { // desenha o ano: voa até o lugar, segura e cai
+          const k = 1 - Math.exp(-6 * dt);
+          if (q < 0.72) { p.vx = ((p.alvo[0] - p.x) * k) / (dt || 1); p.vy = ((p.alvo[1] - p.y) * k) / (dt || 1); } else p.vy += G * dt;
+        } else {
+          const k = Math.exp(-p.freio * dt);
+          p.vx *= k; p.vy = p.vy * k + G * p.g * dt;
+        }
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        c.globalAlpha = Math.min(1, (1 - q) * 1.8) * (p.brilha && q > 0.4 ? rand(0.45, 1) : 1);
+        c.strokeStyle = p.muda && q > 0.45 ? p.muda : p.cor; c.lineWidth = p.r * 1.5;
+        c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x - p.vx * p.cauda + 0.1, p.y - p.vy * p.cauda); c.stroke();
+      }
+      if (t < 10.5 || ps.length) requestAnimationFrame(quadro); else { cv.remove(); emShow = false; }
+    }
+    requestAnimationFrame(quadro);
+  }
+
+  // De 24/12 a 1º/1: chuva de confete ao abrir e a cada 45 s
+  const festa = () => { const d = new Date(), k = (d.getMonth() + 1) * 100 + d.getDate(); return k >= 1224 || k === 101; };
   if (festa()) confete();
   setInterval(() => { if (festa() && !document.hidden) confete(); }, 45000);
 
@@ -1249,7 +1343,7 @@ body { overflow-x: clip; }
   agenda(cadente, 3000, 14000, 32000);
 
   // Ano Novo: fogos na tela no lugar do trenó e do trem (mais frequentes em 31/12 e 1º/1)
-  if (anoNovo) { agenda(fogos, 2000, festa() ? 5000 : 25000, festa() ? 12000 : 60000); return; }
+  if (anoNovo) { agenda(fogos, 2000, festa() ? 5000 : 25000, festa() ? 12000 : 60000); agenda(show, 6000, 50000, 90000); return; }
 
   // Papai Noel: aos 9 s, depois a cada 50 a 90 s; ondula pela parte visível da tela e leva uns 15 s
   function treno() {
